@@ -169,4 +169,4 @@ python scripts/readme_tables.py
 - [ESP Web Tools 清单与完整镜像规范](https://esphome.github.io/esp-web-tools/)
 - [External Components](https://esphome.io/components/external_components/) 与 [ESPHome 组件开发规范](https://developers.esphome.io/architecture/components/)
 
-MIT License；ESPHome 与 ESP Web Tools 按各自开源许可证分发。捆绑安装器时保留第三方许可证注释文件。
+MIT License；ESPHome 与 ESP Web Tools 按各自开源许可证分发。捆绑安装器时保存运行时依赖的许可证文本，可从页面底部“开源许可”查看。

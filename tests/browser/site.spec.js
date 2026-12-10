@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { createHash } from "node:crypto";
 
 test("loads real release assets under a GitHub Pages project path", async ({ page, request }) => {
   const errors = [];
@@ -6,16 +7,21 @@ test("loads real release assets under a GitHub Pages project path", async ({ pag
   await page.goto("./");
   await expect(page.locator("#status")).toContainText("固件已就绪");
   await expect(page.getByRole("button", { name: "连接设备并安装" })).toBeVisible();
-  for (const profile of ["ld2450", "ld2450-9600"]) {
-    await page.locator("#profile").selectOption(profile);
-    await expect(page.locator("esp-web-install-button")).toHaveAttribute("manifest", new RegExp(`/firmware/${profile}/manifest.json$`));
-    const response = await request.get(await page.locator("#download-bin").getAttribute("href"));
-    expect(response.ok()).toBeTruthy();
-    const binary = await response.body();
-    expect(binary[0]).toBe(0xE9);
-    expect(binary.readUInt16LE(12)).toBe(5);
+  const catalog = await (await request.get("./catalog.json")).json();
+  for (const model of catalog.models) {
+    await page.locator("#model").selectOption(model.id);
+    for (const profile of model.profiles) {
+      await page.locator("#profile").selectOption(profile.id);
+      await expect(page.locator("esp-web-install-button")).toHaveAttribute("manifest", new RegExp(`/firmware/${profile.id}/manifest.json$`));
+      const response = await request.get(await page.locator("#download-bin").getAttribute("href"));
+      expect(response.ok()).toBeTruthy();
+      const binary = await response.body();
+      expect(binary[0]).toBe(0xE9);
+      expect(binary.readUInt16LE(12)).toBe(5);
+      expect(createHash("sha256").update(binary).digest("hex")).toBe(profile.sha256);
+      if (profile.id === "ld2450-9600") await expect(page.locator("#yaml-note")).toBeVisible();
+    }
   }
-  await expect(page.locator("#yaml-note")).toBeVisible();
   expect(errors).toEqual([]);
 });
 

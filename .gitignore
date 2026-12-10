@@ -12,3 +12,4 @@ release-downloads/
 secrets.yaml
 *.log
 site/assets/install-button.js*
+site/assets/THIRD_PARTY_LICENSES.txt

@@ -42,7 +42,7 @@ description: 为 mmwave-demo 仓库适配新的毫米波雷达型号，优先复
 4. 执行 `python scripts/release.py collect --profile <id> --version <实际编译版本> --commit <完整提交ID>`，检查真实镜像。当前 ESPHome 使用原生 ESP-IDF build 目录，脚本通过 storage JSON 定位；不要假定 `.pioenvs` 路径。
 5. 运行全部发布单元测试、`npm run test:unit`、`npm run bundle`、站点组装与 `npm test`。改进浏览器测试以遍历当前清单，不能漏测新增型号。站点必须在 GitHub 项目子路径可用，manifest 相对路径指向同源完整 factory 镜像、ESP32-C3、offset 0。
 6. 新外部组件需随 YAML 下载/Release 包一起提供，并测试下载包独立解压后能找到组件；现有打包脚本只复制 `firmware/`，必须相应扩展，不能漏掉 `components/`。
-7. 更新 README 的新型号接线/限制与 `docs/verification.md`；运行 `python scripts/readme_tables.py` 和 `--check` 同步三个独立状态表。
+7. 更新 README 的新型号接线/限制与 `docs/verification.md`；页面当前的接线和波特率提示针对 LD2450，扩展多型号时应让这些内容随型号变化，不能给其他雷达展示错误电气参数。运行 `python scripts/readme_tables.py` 和 `--check` 同步三个独立状态表。
 
 ## 发布和实机记录
 
