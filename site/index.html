@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#101c20">
+    <meta name="description" content="为 ESP32-C3 SuperMini 烧录毫米波雷达固件。基于 ESPHome，支持 USB 配网与串口日志。">
+    <title>mmWave Lab · 雷达固件烧录</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./style.css">
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="mmWave Lab 首页"><span class="brand-mark">◉</span> mmWave<span>Lab</span></a>
+      <nav aria-label="主导航">
+        <a href="#guide">接线与使用</a>
+        <a href="https://web.esphome.io/" target="_blank" rel="noopener">ESPHome Web ↗</a>
+        <a href="https://github.com/zomco/mmwave-demo" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
+    </header>
+    <main>
+      <section class="intro" aria-labelledby="title">
+        <div>
+          <p class="eyebrow"><span class="dot"></span> ESPHOME / MILLIMETER-WAVE RADAR</p>
+          <h1 id="title">让空间，<br><span>感知你的存在。</span></h1>
+          <p class="lead">选择雷达，连接 USB，写入固件。<br>从一块 ESP32-C3 SuperMini 开始。</p>
+          <div class="specs"><span>ESP32-C3</span><span>USB 配网</span><span>开源固件</span></div>
+        </div>
+        <div class="radar-art" role="img" aria-label="毫米波雷达目标追踪示意图，非实时测量">
+          <div class="radar-grid"></div>
+          <span class="target t1"><i></i>T01</span><span class="target t2"><i></i>T02</span><span class="target t3"><i></i>T03</span>
+          <span class="radar-origin"></span>
+          <div class="radar-caption"><span>SPATIAL AWARENESS</span><span>目标追踪示意</span></div>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="固件烧录">
+        <div class="selection">
+          <p class="eyebrow">01 / 选择固件</p>
+          <h2>你的雷达型号</h2>
+          <label for="model">雷达模块</label>
+          <select id="model" disabled><option>正在读取已发布固件…</option></select>
+          <p id="description" class="muted">固件清单加载后即可选择。</p>
+          <label for="profile">雷达 UART 波特率</label>
+          <select id="profile" disabled><option>等待型号选择</option></select>
+          <p class="hint">需与雷达当前设置一致。LD2450 通常为 256000；雷达固件 2.14.25112412 重置后为 9600。</p>
+          <a id="component-docs" class="text-link" href="https://esphome.io/components/sensor/ld2450/" target="_blank" rel="noopener">查看官方组件说明 ↗</a>
+        </div>
+        <div class="installation">
+          <div class="section-heading"><p class="eyebrow">02 / 连接与烧录</p><span id="release-badge" class="badge">读取版本</span></div>
+          <h2 id="firmware-title">准备你的设备</h2>
+          <p class="muted">用可传输数据的 USB 线连接主控与电脑。</p>
+          <dl class="build-info">
+            <div><dt>主控</dt><dd>ESP32-C3 SuperMini · 4 MB</dd></div>
+            <div><dt>雷达串口</dt><dd id="uart-info">TX GPIO21 / RX GPIO20</dd></div>
+            <div><dt>构建版本</dt><dd id="build-version">—</dd></div>
+            <div><dt>验证状态</dt><dd id="verification">—</dd></div>
+          </dl>
+          <div id="installer" class="installer"></div>
+          <p id="status" role="status" aria-live="polite">正在加载固件清单…</p>
+          <div id="downloads" class="downloads" hidden>
+            <a id="download-bin" download>下载完整固件 ↓</a>
+            <a id="download-yaml" download>示例 YAML ↓</a>
+            <a href="./SHA256SUMS" download>SHA-256 ↓</a>
+          </div>
+          <p id="yaml-note" class="hint" hidden>9600 配置引用基础文件，请同时下载 <a href="./yaml/ld2450.yaml" download>ld2450.yaml</a>，放在同一目录。</p>
+          <details id="checksum-details" hidden><summary>固件来源与校验</summary><p id="provenance" class="mono"></p><p id="checksum" class="mono"></p></details>
+        </div>
+      </section>
+
+      <section id="guide" class="guide">
+        <div class="guide-heading"><p class="eyebrow">GETTING STARTED</p><h2>四根线，开启感知。</h2></div>
+        <div class="guide-grid">
+          <article class="wiring">
+            <span class="step">01</span><h3>断电接线</h3>
+            <table>
+              <caption>ESP32-C3 SuperMini ↔ LD2450</caption>
+              <thead><tr><th scope="col">SuperMini</th><th scope="col">方向</th><th scope="col">LD2450</th></tr></thead>
+              <tbody>
+                <tr><td>5V</td><td>→</td><td>VCC / 5V</td></tr>
+                <tr><td>GND</td><td>—</td><td>GND</td></tr>
+                <tr><td>GPIO21 · TX</td><td>→</td><td>RX</td></tr>
+                <tr><td>GPIO20 · RX</td><td>←</td><td>TX</td></tr>
+              </tbody>
+            </table>
+            <p class="hint">按模块丝印接线，不按排针顺序猜测。LD2450 使用 5V 供电、3.3V UART 电平；必须共地。</p>
+          </article>
+          <article>
+            <span class="step">02</span><h3>写入固件</h3>
+            <p>选择型号与波特率，点击连接按钮，选择设备的 USB 串口，然后按提示安装。</p>
+            <p>无法连接时：按住 <b>BOOT</b>，按一下 <b>RESET</b>，松开 BOOT 后重试。烧录完成后按 RESET 正常启动。</p>
+            <p class="hint">“擦除设备”会清除原固件和已保存的 Wi-Fi 设置。</p>
+          </article>
+          <article>
+            <span class="step">03</span><h3>配网与查看日志</h3>
+            <p>安装后按提示配置 2.4 GHz Wi-Fi。也可打开 <a href="https://web.esphome.io/" target="_blank" rel="noopener">ESPHome Web ↗</a>，连接设备后配置网络、查看日志。</p>
+            <p>USB 日志波特率为 <b>115200</b>，与雷达波特率不同。切换页面前先断开串口，一次只允许一个程序连接。</p>
+            <p class="hint">日志支持离线查看；接入 Home Assistant 后可使用完整实体与参数控制。</p>
+          </article>
+        </div>
+      </section>
+      <section class="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">接下来，可能会用到</h2>
+        <details><summary>浏览器支持与串口权限</summary><p>推荐桌面 Chrome 或 Edge。页面必须通过 HTTPS 或 localhost 打开，且浏览器提供 Web Serial。拒绝权限或取消端口选择后，可以再次点击连接。若找不到串口，检查数据线、USB 端口及设备驱动。</p></details>
+        <details><summary>有 USB 日志，但没有雷达数据？</summary><p>检查雷达供电、共地、TX/RX 交叉接线和波特率。LD2450 雷达自身固件至少需要 V2.02.23090617；可通过厂商 HLKRadarTool 更新。这里烧录的是 ESP32 主控固件，不会升级雷达模块内部固件。</p></details>
+        <details><summary>可以检测完全静止的人吗？</summary><p>LD2450 主要用于运动目标的位置追踪，不应把长时间静止人体检测视为可靠保证。请结合安装位置、场景和实测结果使用。</p></details>
+        <details><summary>如何使用 Home Assistant 与 OTA？</summary><p>配网后添加 ESPHome 集成。通用示例未内置私人凭据，API 与 OTA 默认无认证，仅适用于可信局域网；长期使用前建议下载 YAML，加入独立的 API 加密密钥和 OTA 密码后自行编译。</p></details>
+      </section>
+    </main>
+    <footer><span>mmWave Lab <span class="muted">/ 开源空间感知实验</span></span><span>Powered by ESPHome & ESP Web Tools</span></footer>
+    <noscript><p class="noscript">请启用 JavaScript 以读取固件清单和使用 Web Serial 烧录。</p></noscript>
+  </body>
+</html>

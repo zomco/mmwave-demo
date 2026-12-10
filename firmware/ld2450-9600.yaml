@@ -1,0 +1,8 @@
+# For radar firmware 2.14.25112412 after reset, or an LD2450 set to 9600.
+# Keep ld2450.yaml in the same directory when downloading this example.
+packages:
+  base: !include ld2450.yaml
+
+substitutions:
+  device_name: mmwave-ld2450-9600
+  radar_baud_rate: "9600"

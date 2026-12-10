@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "esphome_version": "2026.11.2",
+  "models": [
+    {
+      "id": "ld2450",
+      "name": "HLK-LD2450",
+      "status": "adapted",
+      "component": "ld2450",
+      "documentation": "https://esphome.io/components/sensor/ld2450/",
+      "description": "24 GHz 多目标运动追踪 · 最多 3 个目标 · 3 个矩形区域",
+      "hardware_verified": false,
+      "profiles": [
+        {
+          "id": "ld2450",
+          "label": "256000 baud · 常用出厂配置",
+          "config": "firmware/ld2450.yaml",
+          "device_name": "mmwave-ld2450",
+          "baud_rate": 256000,
+          "project_name": "zomco.mmwave_ld2450"
+        },
+        {
+          "id": "ld2450-9600",
+          "label": "9600 baud · 雷达固件 2.14.25112412 重置后",
+          "config": "firmware/ld2450-9600.yaml",
+          "device_name": "mmwave-ld2450-9600",
+          "baud_rate": 9600,
+          "project_name": "zomco.mmwave_ld2450"
+        }
+      ]
+    },
+    {
+      "id": "ld2410",
+      "name": "HLK-LD2410 / LD2410B / LD2410C",
+      "status": "planned",
+      "documentation": "https://esphome.io/components/sensor/ld2410/",
+      "reason": "优先使用官方 ld2410 组件；待接线核对和编译、实机验证"
+    },
+    {
+      "id": "ld2410s",
+      "name": "HLK-LD2410S",
+      "status": "planned",
+      "documentation": "https://esphome.io/components/sensor/ld2410s/",
+      "reason": "官方组件；低功耗型号单独适配"
+    },
+    {
+      "id": "ld2412",
+      "name": "HLK-LD2412",
+      "status": "planned",
+      "documentation": "https://esphome.io/components/sensor/ld2412/",
+      "reason": "官方组件；待适配"
+    },
+    {
+      "id": "ld2420",
+      "name": "HLK-LD2420",
+      "status": "planned",
+      "documentation": "https://esphome.io/components/sensor/ld2420/",
+      "reason": "官方组件；待适配"
+    },
+    {
+      "id": "ld2460",
+      "name": "HLK-LD2460",
+      "status": "planned",
+      "documentation": "https://esphome.io/components/sensor/ld2460/",
+      "reason": "官方组件；适配前确认固定 ESPHome 版本是否包含该组件"
+    },
+    {
+      "id": "rd03d",
+      "name": "Ai-Thinker RD-03D",
+      "status": "planned",
+      "documentation": "https://esphome.io/components/sensor/rd03d/",
+      "reason": "官方组件；待适配"
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+# ESP32-C3 SuperMini (4 MB flash, native USB).
+# Cross UART wires: GPIO21 -> radar RX; GPIO20 <- radar TX.
+# Provision Wi-Fi with https://web.esphome.io/ over the USB connector.
+substitutions:
+  device_name: mmwave-ld2450
+  friendly_name: LD2450 Radar
+  firmware_version: "1.0.0"
+  radar_baud_rate: "256000"
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+  name_add_mac_suffix: true
+  min_version: 2026.11.2
+  project:
+    name: zomco.mmwave_ld2450
+    version: ${firmware_version}
+
+esp32:
+  board: esp32-c3-devkitm-1
+  variant: ESP32C3
+  flash_size: 4MB
+  framework:
+    type: esp-idf
+
+# UART0's GPIO20/21 belong to the radar; logs and Improv use native USB.
+# Do not set baud_rate: 0: Improv needs the serial logger.
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+  baud_rate: 115200
+  level: DEBUG
+
+wifi:
+  # Credentials are supplied at runtime by Improv Serial, never baked into releases.
+  reboot_timeout: 0s
+
+improv_serial:
+
+api:
+  # This device also works standalone, without a Home Assistant connection.
+  reboot_timeout: 0s
+
+# Optional local OTA. Add a private password before using on an untrusted LAN.
+ota:
+  - platform: esphome
+
+uart:
+  id: radar_uart
+  tx_pin: GPIO21
+  rx_pin: GPIO20
+  baud_rate: ${radar_baud_rate}
+  parity: NONE
+  stop_bits: 1
+
+ld2450:
+  id: radar
+  uart_id: radar_uart
+
+binary_sensor:
+  - platform: status
+    name: Device Online
+  - platform: ld2450
+    ld2450_id: radar
+    has_target:
+      name: Presence
+    has_moving_target:
+      name: Moving Target
+    has_still_target:
+      name: Still Target
+
+sensor:
+  - platform: uptime
+    name: Uptime
+  - platform: wifi_signal
+    name: Wi-Fi Signal
+    update_interval: 60s
+  - platform: ld2450
+    ld2450_id: radar
+    target_count:
+      name: Target Count
+    still_target_count:
+      name: Still Target Count
+    moving_target_count:
+      name: Moving Target Count
+    target_1:
+      x:
+        name: Target 1 X
+      y:
+        name: Target 1 Y
+      speed:
+        name: Target 1 Speed
+      angle:
+        name: Target 1 Angle
+      distance:
+        name: Target 1 Distance
+      resolution:
+        name: Target 1 Resolution
+    target_2:
+      x:
+        name: Target 2 X
+      y:
+        name: Target 2 Y
+      speed:
+        name: Target 2 Speed
+      angle:
+        name: Target 2 Angle
+      distance:
+        name: Target 2 Distance
+      resolution:
+        name: Target 2 Resolution
+    target_3:
+      x:
+        name: Target 3 X
+      y:
+        name: Target 3 Y
+      speed:
+        name: Target 3 Speed
+      angle:
+        name: Target 3 Angle
+      distance:
+        name: Target 3 Distance
+      resolution:
+        name: Target 3 Resolution
+    zone_1:
+      target_count:
+        name: Zone 1 Target Count
+      still_target_count:
+        name: Zone 1 Still Target Count
+      moving_target_count:
+        name: Zone 1 Moving Target Count
+    zone_2:
+      target_count:
+        name: Zone 2 Target Count
+      still_target_count:
+        name: Zone 2 Still Target Count
+      moving_target_count:
+        name: Zone 2 Moving Target Count
+    zone_3:
+      target_count:
+        name: Zone 3 Target Count
+      still_target_count:
+        name: Zone 3 Still Target Count
+      moving_target_count:
+        name: Zone 3 Moving Target Count
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: IP Address
+  - platform: ld2450
+    ld2450_id: radar
+    version:
+      name: Radar Firmware Version
+    mac_address:
+      name: Radar Bluetooth MAC
+    target_1:
+      direction:
+        name: Target 1 Direction
+    target_2:
+      direction:
+        name: Target 2 Direction
+    target_3:
+      direction:
+        name: Target 3 Direction
+
+switch:
+  - platform: ld2450
+    ld2450_id: radar
+    bluetooth:
+      name: Radar Bluetooth
+    multi_target:
+      name: Multi Target Tracking
+
+number:
+  - platform: ld2450
+    ld2450_id: radar
+    presence_timeout:
+      name: Presence Timeout
+    zone_1:
+      x1:
+        name: Zone 1 X1
+      y1:
+        name: Zone 1 Y1
+      x2:
+        name: Zone 1 X2
+      y2:
+        name: Zone 1 Y2
+    zone_2:
+      x1:
+        name: Zone 2 X1
+      y1:
+        name: Zone 2 Y1
+      x2:
+        name: Zone 2 X2
+      y2:
+        name: Zone 2 Y2
+    zone_3:
+      x1:
+        name: Zone 3 X1
+      y1:
+        name: Zone 3 Y1
+      x2:
+        name: Zone 3 X2
+      y2:
+        name: Zone 3 Y2
+
+select:
+  - platform: ld2450
+    ld2450_id: radar
+    # Changing the radar's baud rate alone breaks UART communication.
+    # Use the matching firmware profile instead of exposing that control.
+    zone_type:
+      name: Zone Type
+
+button:
+  - platform: restart
+    name: ESP32 Restart
+    entity_category: diagnostic
+  - platform: ld2450
+    ld2450_id: radar
+    restart:
+      name: Radar Restart
+      entity_category: diagnostic
+    factory_reset:
+      name: Radar Factory Reset
+      entity_category: config
+      disabled_by_default: true

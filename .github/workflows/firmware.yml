@@ -1,0 +1,167 @@
+name: Build, verify and publish
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Serialize publications so an older run cannot overwrite a newer Pages site.
+concurrency:
+  group: firmware-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.metadata.outputs.matrix }}
+      version: ${{ steps.metadata.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Catalog, release tests and documentation consistency
+        run: |
+          python scripts/release.py validate
+          python scripts/readme_tables.py --check
+          python -m unittest discover -s tests -v
+          npm ci
+          npm run test:unit
+      - name: Build metadata
+        id: metadata
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          echo "matrix=$(python scripts/release.py matrix)" >> "$GITHUB_OUTPUT"
+          if [[ "$REF_TYPE" == "tag" ]]; then
+            [[ "$REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.-]+)?$ ]]
+            VERSION="${REF_NAME#v}"
+          else
+            VERSION="dev-${GITHUB_SHA:0:8}"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+  compile:
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.validate.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Validate and compile actual ESP32-C3 firmware
+        env:
+          CONFIG: ${{ matrix.config }}
+          PROFILE: ${{ matrix.id }}
+          VERSION: ${{ needs.validate.outputs.version }}
+        run: |
+          python scripts/check_config.py --profile "$PROFILE" --version "$VERSION"
+          esphome -s firmware_version "$VERSION" compile "$CONFIG"
+      - name: Check chip, partitions, merged image, version and hashes
+        env:
+          PROFILE: ${{ matrix.id }}
+          VERSION: ${{ needs.validate.outputs.version }}
+        run: python scripts/release.py collect --profile "$PROFILE" --version "$VERSION" --commit "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ matrix.id }}
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 14
+
+  site:
+    needs: [validate, compile]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: firmware-*
+          merge-multiple: true
+          path: artifacts
+      - name: Bundle ESP Web Tools and assemble verified site
+        run: |
+          npm ci
+          npm run bundle
+          python scripts/release.py site
+      - name: Browser integration tests against real firmware
+        run: |
+          npx playwright install --with-deps chromium
+          npm test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-results
+          path: test-results/
+          retention-days: 14
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - name: Prepare versioned release downloads
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: python scripts/package_release.py
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: release-downloads
+          path: release-downloads/
+          if-no-files-found: error
+
+  deploy:
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    needs: site
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [site, deploy]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-downloads
+          path: release-downloads
+      - name: Publish immutable versioned firmware
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" release-downloads/* \
+            --verify-tag --title "mmWave firmware $TAG" \
+            --notes-file docs/release-notes.md

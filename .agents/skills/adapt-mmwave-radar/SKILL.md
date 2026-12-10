@@ -1,0 +1,53 @@
+---
+name: adapt-mmwave-radar
+description: 为 mmwave-demo 仓库适配新的毫米波雷达型号，优先复用 ESPHome 官方组件，完成 YAML、真实编译、发布清单、网页与 README 状态表验证；官方未支持时按厂商协议实现 ESPHome external component。
+---
+
+# 毫米波雷达适配
+
+在用户指定的 mmwave-demo 仓库中工作。先读取 `README.md`、`catalog.json`、`requirements.txt`、`.github/workflows/firmware.yml` 和 `firmware/ld2450.yaml`。用户本轮指定的硬件和范围优先；不要修改无关仓库或擅自升级已有型号的工具链。
+
+## 固定硬件与配网约束
+
+- ESP32-C3 SuperMini，4 MB flash，原生 USB，`esp32-c3-devkitm-1`、`variant: ESP32C3`、ESP-IDF。
+- GPIO21 是 ESP32 TX，接雷达 RX；GPIO20 是 ESP32 RX，接雷达 TX。按新雷达手册核对电源、电平和共地，不能沿用 LD2450 的电源规格假设。
+- 雷达使用硬件 UART，按手册设置波特率、校验与停止位。
+- logger 使用 `USB_SERIAL_JTAG`、115200 baud；Improv Serial 共用 USB，不能将 logger 改成 UART0 或设 `baud_rate: 0`。
+- 公共 YAML 不含个人凭据；启用 `improv_serial`，Wi-Fi 和 API `reboot_timeout: 0s`，没有 HA 也可工作。沿用仓库的 OTA 约定。
+- 不在启动时自动恢复雷达出厂设置或改波特率。多个已知出厂波特率应提供明确的可选 profile。
+
+## 选择组件
+
+查阅最新的 ESPHome 组件索引和该型号官方组件文档，并与仓库固定版本实际包含的组件/schema 对照。记录使用的文档与厂商手册来源。区分雷达内部固件版本、ESPHome 版本、本仓库发布版本。
+
+官方组件可用时直接复用，不复制或改写其解析器。适配主要配置、检测实体、控制和诊断能力；不暴露会让雷达与 ESP UART 设置脱节的波特率控制。保留官方合理的默认过滤/节流。
+
+若固定版本尚不支持，应明确说明，并选择有依据的版本升级或暂列计划；版本升级要重编译全部已有型号。
+
+仅当官方没有实现时，阅读 `https://developers.esphome.io/architecture/components/`、ESPHome Python codegen/validation 文档及 UART component 开发规范，再实现 `components/<domain>/`：
+
+- 使用厂商公布的协议：帧头、长度、校验、端序、单位、命令响应、超时和固件差异必须有来源。
+- Python `CONFIG_SCHEMA`、`to_code`、依赖、UARTDevice 注册，以及 C++ 的 Component/PollingComponent + UARTDevice 生命周期符合官方规范。
+- 非阻塞、缓冲区有界，处理拆包、粘包、垃圾字节、错误校验、边界值与断线；禁止在 loop 中长时间等待。
+- 本地 `external_components` 指向 `components`，根据功能拆 sensor / binary_sensor / number 等平台。
+- 使用厂商样例帧写解析测试并真实编译。缺失手册时不要编造协议，列出具体缺口并保留为计划；只有有证据的不兼容才归为无法适配。
+
+## 接入与验证
+
+1. 在 `firmware/` 新建可复用 YAML；不同波特率可用本地 `!include` package。继承 GPIO、USB 与配网约定，但按型号选择实体，不把 LD2450 字段套到别的雷达。
+2. 更新 `catalog.json`。`adapted` 型号需包含唯一 profile id、config、device_name、baud_rate、project_name。`project_name` 与 YAML `esphome.project.name` 一致。新适配 `hardware_verified: false`。
+3. 使用固定 `requirements.txt` 安装环境，运行每个新增配置的 ESPHome `config` 与真正的 `compile`。仅校验 YAML 或生成 C++ 不算编译通过。
+4. 执行 `python scripts/release.py collect --profile <id> --version <实际编译版本> --commit <完整提交ID>`，检查真实镜像。当前 ESPHome 使用原生 ESP-IDF build 目录，脚本通过 storage JSON 定位；不要假定 `.pioenvs` 路径。
+5. 运行全部发布单元测试、`npm run test:unit`、`npm run bundle`、站点组装与 `npm test`。改进浏览器测试以遍历当前清单，不能漏测新增型号。站点必须在 GitHub 项目子路径可用，manifest 相对路径指向同源完整 factory 镜像、ESP32-C3、offset 0。
+6. 新外部组件需随 YAML 下载/Release 包一起提供，并测试下载包独立解压后能找到组件；现有打包脚本只复制 `firmware/`，必须相应扩展，不能漏掉 `components/`。
+7. 更新 README 的新型号接线/限制与 `docs/verification.md`；运行 `python scripts/readme_tables.py` 和 `--check` 同步三个独立状态表。
+
+## 发布和实机记录
+
+遵循用户本轮授权范围。推送 main 自动编译并部署开发版；`vX.Y.Z` 标签还会创建版本化 Release。标签不可覆盖，失败先修复，不绕过编译或页面测试发布。
+
+有发布授权时，跟进 Actions 至完成，确认 Pages HTTPS、manifest、二进制、校验值和 Release 附件可以访问。连续两次相同外部网络/权限故障后停止盲目重试，记录准确阻塞点和恢复操作，不伪造已发布状态。
+
+软件通过与硬件通过分开报告。未经确认不要覆盖已连接但用途不明的 USB 设备。实机验证按 `docs/verification.md` 检查实际烧录、ESPHome Web Improv 配网、USB 日志、断电重连和雷达目标行为；完成并记录证据后才修改 `hardware_verified`。
+
+最终交付写清修改文件、测试与编译结果、发布链接（若已发布）、仍需硬件验证的步骤。未测试不是“无法适配”。

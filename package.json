@@ -1,0 +1,17 @@
+{
+  "name": "mmwave-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bundle": "node scripts/bundle.mjs",
+    "test": "playwright test",
+    "test:unit": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "esp-web-tools": "10.5.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "esbuild": "0.28.2"
+  }
+}

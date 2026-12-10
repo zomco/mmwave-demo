@@ -1,0 +1,14 @@
+.venv/
+.local/
+.esphome/
+**/.esphome/
+__pycache__/
+node_modules/
+dist/
+artifacts/
+test-results/
+playwright-report/
+release-downloads/
+secrets.yaml
+*.log
+site/assets/install-button.js*
