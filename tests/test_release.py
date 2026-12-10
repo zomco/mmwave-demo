@@ -57,7 +57,7 @@ class ReleaseTests(unittest.TestCase):
         manifest = release.read_json(self.output / result["models"][0]["profiles"][0]["manifest"])
         self.assertEqual(manifest["builds"], [{"chipFamily": "ESP32-C3", "parts": [{"path": "firmware.factory.bin", "offset": 0}]}])
         self.assertTrue((self.output / "yaml/ld2450.yaml").is_file())
-        self.assertIn("firmware/ld2450/firmware.factory.bin", (self.output / "SHA256SUMS").read_text())
+        self.assertIn("firmware/1.0.0/ld2450/firmware.factory.bin", (self.output / "SHA256SUMS").read_text())
 
     def test_tampered_binary_stops_publication(self):
         (self.artifacts / "ld2450/firmware.factory.bin").write_bytes(self.image() + b"tamper")

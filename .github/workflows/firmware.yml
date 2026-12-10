@@ -133,7 +133,9 @@ jobs:
           if-no-files-found: error
 
   deploy:
-    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    # Only versioned releases update the public installer. This also avoids
+    # redeploying two different artifacts under the same commit-based Pages ID.
+    if: startsWith(github.ref, 'refs/tags/v')
     needs: site
     runs-on: ubuntu-24.04
     permissions:

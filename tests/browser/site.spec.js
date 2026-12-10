@@ -12,7 +12,7 @@ test("loads real release assets under a GitHub Pages project path", async ({ pag
     await page.locator("#model").selectOption(model.id);
     for (const profile of model.profiles) {
       await page.locator("#profile").selectOption(profile.id);
-      await expect(page.locator("esp-web-install-button")).toHaveAttribute("manifest", new RegExp(`/firmware/${profile.id}/manifest.json$`));
+      await expect(page.locator("esp-web-install-button")).toHaveAttribute("manifest", new URL(profile.manifest, page.url()).href);
       const response = await request.get(await page.locator("#download-bin").getAttribute("href"));
       expect(response.ok()).toBeTruthy();
       const binary = await response.body();
@@ -46,7 +46,7 @@ test("port cancellation leaves the device untouched and allows another attempt",
 });
 
 test("missing manifest never enables flashing", async ({ page }) => {
-  await page.route("**/firmware/ld2450/manifest.json", (route) => route.fulfill({ status: 404, body: "not found" }));
+  await page.route("**/ld2450/manifest.json", (route) => route.fulfill({ status: 404, body: "not found" }));
   await page.goto("./");
   await expect(page.locator("#status")).toContainText("HTTP 404");
   await expect(page.locator("esp-web-install-button")).toHaveCount(0);

@@ -129,9 +129,9 @@ node scripts/serve.mjs
 | 触发 | 执行内容 | 对外发布 |
 | --- | --- | --- |
 | Pull request | 清单和脚本测试 → 所有配置校验及真实编译 → 产物验证 → 站点组装 → 浏览器测试 | 仅 Actions artifacts，不部署 |
-| 推送 `main` | 同上 | 自动更新 Pages，版本为 `dev-<提交前8位>` |
+| 推送 `main` | 同上 | Actions artifacts，版本为 `dev-<提交前8位>`，供预发布验证 |
 | 推送 `v1.2.3` 类标签 | 同上 | 更新 Pages，并创建含 `.bin`、YAML ZIP、构建信息和校验值的 GitHub Release |
-| 手动运行 | 同上 | 仅在 main 或版本标签上部署 |
+| 手动运行 | 同上 | 只有版本标签更新 Pages，main 仅生成验证产物 |
 
 发布稳定版时，确认变更已经提交到仓库后：
 
@@ -140,9 +140,13 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-标签版本不覆盖同名 Release；发布修复时使用新标签。Pages 总是展示最近一次成功部署，main 的新提交会将页面切换到开发版；旧稳定固件保留在 Releases。任意编译、验证或浏览器测试失败都不会更新 Pages。
+标签版本不覆盖同名 Release；发布修复时使用新标签。Pages 只展示最近一次成功发布的版本，main 的新提交不会把页面切换到开发版；旧版本固件保留在 Releases。任意编译、验证或浏览器测试失败都不会更新 Pages。
+
+页面的固件与 manifest 使用 `firmware/<版本>/<配置>/` 独立路径，避免跨版本命中旧二进制缓存。Pages 同一提交的部署标识相同，因此不先将同一提交作为开发版部署后再用标签替换；main 完成验证，标签负责正式部署。
 
 仓库第一次部署需要在 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。工作流使用 `pages: write` 和 OIDC 部署，Release job 单独使用 `contents: write`，PR job 无发布权限。所有安装器 JS、manifest 和二进制在 Pages 同源托管，无运行时第三方 CDN 依赖。
+
+还需在 **Settings → Environments → github-pages → Deployment branches and tags** 中保留 `main` 分支规则，并添加 `v*` 标签规则，否则版本标签的 Pages 部署会被环境保护阻止。本仓库已经配置这两条规则；fork 后需要重新设置。
 
 ## 添加新的雷达型号
 

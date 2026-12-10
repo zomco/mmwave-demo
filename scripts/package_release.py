@@ -11,7 +11,7 @@ def package(site=Path("dist"), output=Path("release-downloads")):
     output.mkdir(parents=True, exist_ok=False)
     for model in data["models"]:
         for profile in model["profiles"]:
-            folder = site / "firmware" / profile["id"]
+            folder = site / Path(profile["manifest"]).parent
             for kind in ("factory", "ota"):
                 shutil.copy2(folder / f"firmware.{kind}.bin", output / f'{profile["id"]}.{kind}.bin')
             shutil.copy2(folder / "build.json", output / f'{profile["id"]}.build.json')

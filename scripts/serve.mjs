@@ -2,7 +2,7 @@ import http from "node:http";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-const root = path.resolve("dist");
+const root = path.resolve(process.env.SITE_DIRECTORY || "dist");
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".bin": "application/octet-stream" };
 http.createServer(async (request, response) => {
   try {

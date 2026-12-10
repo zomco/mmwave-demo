@@ -182,7 +182,8 @@ def assemble(artifacts, output, root=ROOT):
         item["profiles"] = []
         for profile in model["profiles"]:
             source = Path(artifacts) / profile["id"]
-            destination = output / "firmware" / profile["id"]
+            firmware_directory = f'firmware/{version}/{profile["id"]}'
+            destination = output / firmware_directory
             shutil.copytree(source, destination)
             meta = read_json(destination / "build.json")
             write_json(destination / "manifest.json", {
@@ -198,9 +199,9 @@ def assemble(artifacts, output, root=ROOT):
             })
             item["profiles"].append({
                 **profile,
-                "manifest": f'firmware/{profile["id"]}/manifest.json',
-                "factory": f'firmware/{profile["id"]}/firmware.factory.bin',
-                "ota": f'firmware/{profile["id"]}/firmware.ota.bin',
+                "manifest": f'{firmware_directory}/manifest.json',
+                "factory": f'{firmware_directory}/firmware.factory.bin',
+                "ota": f'{firmware_directory}/firmware.ota.bin',
                 "yaml": f'yaml/{Path(profile["config"]).name}',
                 "sha256": meta["files"]["firmware.factory.bin"]["sha256"],
                 "size": meta["files"]["firmware.factory.bin"]["size"],
