@@ -7,6 +7,8 @@ description: 为 mmwave-demo 仓库适配新的毫米波雷达型号，优先复
 
 在用户指定的 mmwave-demo 仓库中工作。先读取 `README.md`、`catalog.json`、`requirements.txt`、`.github/workflows/firmware.yml` 和 `firmware/ld2450.yaml`。用户本轮指定的硬件和范围优先；不要修改无关仓库或擅自升级已有型号的工具链。
 
+本仓库使用 SHA-256 Git 对象格式（完整提交 ID 为 64 位）。发布脚本兼容 40/64 位 ID，GitHub Actions checkout 必须使用支持 SHA-256 的版本（当前固定 v7.0.1），不能退回 v4。
+
 ## 固定硬件与配网约束
 
 - ESP32-C3 SuperMini，4 MB flash，原生 USB，`esp32-c3-devkitm-1`、`variant: ESP32C3`、ESP-IDF。
