@@ -1,0 +1,20 @@
+# Sanitized excerpts from ESP Web Tools Download Logs
+# COM20; v1.0.1 / 256000; 2026-12-11 Asia/Shanghai
+# Original: .local/hardware/web-install-boot.log (not published)
+[09:37:13][I][safe_mode:150]: Boot seems successful; resetting boot loop counter
+[09:37:22]I (24) boot: ESP-IDF v5.5.6 2nd stage bootloader
+[09:37:22]I (25) boot.esp32c3: SPI Flash Size : 4MB
+[09:37:22][I][app:165]: Project zomco.mmwave_ld2450 version 1.0.1
+[09:37:22]  Hardware UART: USB_SERIAL_JTAG
+[09:37:22][C][uart:137]:   TX Pin: GPIO21
+[09:37:22][C][uart:137]:   RX Pin: GPIO20
+[09:37:22][C][uart:370]:   Baud Rate: 256000 baud
+[09:37:23][C][ld2450:199]:     IcoE BOD: Brownout detector was triggered
+[09:37:23]I (24) boot: ESP-IDF v5.5.6 2nd stage bootloader
+[09:37:23]I (24) boot.esp32c3: SPI Flash Size : 4MB
+[09:37:23][I][app:165]: Project zomco.mmwave_ld2450 version 1.0.1
+[09:37:23]  Hardware UART: USB_SERIAL_JTAG
+[09:37:23][C][uart:137]:   TX Pin: GPIO21
+[09:37:23][C][uart:137]:   RX Pin: GPIO20
+[09:37:23][C][uart:370]:   Baud Rate: 256000 baud
+[09:37:24][D][ld2450:303]: Receiving radar frames
