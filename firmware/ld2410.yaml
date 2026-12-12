@@ -1,0 +1,196 @@
+# Model guide: ../docs/models/ld2410.md
+substitutions:
+  device_name: mmwave-ld2410
+  friendly_name: LD2410 Radar
+  project_name: zomco.mmwave_ld2410
+  radar_baud_rate: '256000'
+packages:
+  base: !include common/esp32c3.yaml
+ld2410:
+  id: radar
+  uart_id: radar_uart
+binary_sensor:
+- platform: ld2410
+  ld2410_id: radar
+  has_target:
+    name: Presence
+  has_moving_target:
+    name: Moving Target
+  has_still_target:
+    name: Still Target
+  out_pin_presence_status:
+    name: OUT Pin Presence
+  calibration:
+    name: Calibration Running
+sensor:
+- platform: ld2410
+  ld2410_id: radar
+  moving_distance:
+    name: Moving Distance
+  still_distance:
+    name: Still Distance
+  moving_energy:
+    name: Moving Energy
+  still_energy:
+    name: Still Energy
+  detection_distance:
+    name: Detection Distance
+  light:
+    name: Light
+  g0:
+    move_energy:
+      name: Gate 0 Moving Energy
+      disabled_by_default: true
+    still_energy:
+      name: Gate 0 Still Energy
+      disabled_by_default: true
+  g1:
+    move_energy:
+      name: Gate 1 Moving Energy
+      disabled_by_default: true
+    still_energy:
+      name: Gate 1 Still Energy
+      disabled_by_default: true
+  g2:
+    move_energy:
+      name: Gate 2 Moving Energy
+      disabled_by_default: true
+    still_energy:
+      name: Gate 2 Still Energy
+      disabled_by_default: true
+  g3:
+    move_energy:
+      name: Gate 3 Moving Energy
+      disabled_by_default: true
+    still_energy:
+      name: Gate 3 Still Energy
+      disabled_by_default: true
+  g4:
+    move_energy:
+      name: Gate 4 Moving Energy
+      disabled_by_default: true
+    still_energy:
+      name: Gate 4 Still Energy
+      disabled_by_default: true
+  g5:
+    move_energy:
+      name: Gate 5 Moving Energy
+      disabled_by_default: true
+    still_energy:
+      name: Gate 5 Still Energy
+      disabled_by_default: true
+  g6:
+    move_energy:
+      name: Gate 6 Moving Energy
+      disabled_by_default: true
+    still_energy:
+      name: Gate 6 Still Energy
+      disabled_by_default: true
+  g7:
+    move_energy:
+      name: Gate 7 Moving Energy
+      disabled_by_default: true
+    still_energy:
+      name: Gate 7 Still Energy
+      disabled_by_default: true
+  g8:
+    move_energy:
+      name: Gate 8 Moving Energy
+      disabled_by_default: true
+    still_energy:
+      name: Gate 8 Still Energy
+      disabled_by_default: true
+switch:
+- platform: ld2410
+  ld2410_id: radar
+  engineering_mode:
+    name: Engineering Mode
+  bluetooth:
+    name: Radar Bluetooth
+number:
+- platform: ld2410
+  ld2410_id: radar
+  timeout:
+    name: Presence Timeout
+  light_threshold:
+    name: Light Threshold
+  max_move_distance_gate:
+    name: Max Move Distance Gate
+  max_still_distance_gate:
+    name: Max Still Distance Gate
+  g0:
+    move_threshold:
+      name: Gate 0 Moving Threshold
+    still_threshold:
+      name: Gate 0 Still Threshold
+  g1:
+    move_threshold:
+      name: Gate 1 Moving Threshold
+    still_threshold:
+      name: Gate 1 Still Threshold
+  g2:
+    move_threshold:
+      name: Gate 2 Moving Threshold
+    still_threshold:
+      name: Gate 2 Still Threshold
+  g3:
+    move_threshold:
+      name: Gate 3 Moving Threshold
+    still_threshold:
+      name: Gate 3 Still Threshold
+  g4:
+    move_threshold:
+      name: Gate 4 Moving Threshold
+    still_threshold:
+      name: Gate 4 Still Threshold
+  g5:
+    move_threshold:
+      name: Gate 5 Moving Threshold
+    still_threshold:
+      name: Gate 5 Still Threshold
+  g6:
+    move_threshold:
+      name: Gate 6 Moving Threshold
+    still_threshold:
+      name: Gate 6 Still Threshold
+  g7:
+    move_threshold:
+      name: Gate 7 Moving Threshold
+    still_threshold:
+      name: Gate 7 Still Threshold
+  g8:
+    move_threshold:
+      name: Gate 8 Moving Threshold
+    still_threshold:
+      name: Gate 8 Still Threshold
+select:
+- platform: ld2410
+  ld2410_id: radar
+  distance_resolution:
+    name: Distance Resolution
+  light_function:
+    name: Light Function
+  out_pin_level:
+    name: Out Pin Level
+button:
+- platform: ld2410
+  ld2410_id: radar
+  restart:
+    name: Radar Restart
+  query_params:
+    name: Query Radar Settings
+  factory_reset:
+    name: Radar Factory Reset
+    disabled_by_default: true
+  background_correction:
+    name: Calibrate Radar
+    disabled_by_default: true
+text_sensor:
+- platform: ld2410
+  ld2410_id: radar
+  version:
+    name: Radar Firmware Version
+  mac_address:
+    name: Radar Bluetooth MAC
+  calibration_result:
+    name: Calibration Result

@@ -1,10 +1,21 @@
-ESP32-C3 SuperMini 毫米波雷达示例固件。
+# mmWave firmware 1.1.0
 
-- 雷达 UART：GPIO21 TX → 雷达 RX，GPIO20 RX ← 雷达 TX。
-- LD2450 提供 256000 与 9600 baud 两种配置，请按雷达当前波特率选择。
-- `*.factory.bin` 是包含 bootloader、分区表和应用的完整 USB 烧录文件，从偏移 0 写入。
-- `*.ota.bin` 仅用于已有 ESPHome 设备的 OTA 更新，不可当作完整固件从偏移 0 烧录。
-- 使用 [烧录页面](https://zomco.github.io/mmwave-demo/) 安装；也可在 [ESPHome Web](https://web.esphome.io/) 手动安装完整固件、配置 2.4 GHz Wi-Fi、查看 USB 串口日志。
-- `yaml-examples.zip` 保留 YAML 的相对引用关系；`SHA256SUMS` 提供所有附件的校验值。
-- 通用固件不包含私人 Wi-Fi 凭据，API / OTA 默认无认证，仅用于可信局域网。
-- CI 验证包含真实编译、固件格式与分区、网页集成测试。实机验证状态以对应版本源码中的 `catalog.json` 为准，CI 成功不代表硬件已验收。
+本版完成原计划表中的全部六组型号适配，加上已有 LD2450，共七组型号、九个固件配置：
+
+- LD2410 / LD2410B / LD2410C：256000，共用官方组件。
+- LD2410S：115200。
+- LD2412：115200。
+- LD2420：115200（雷达固件 ≥1.5.3、OT1）；256000（≤1.5.2、OT2）。
+- LD2450：256000、9600。
+- LD2460：115200，五目标追踪。
+- RD-03D：256000，三目标追踪。
+
+统一使用 ESP32-C3 SuperMini / 4 MB、GPIO21 TX / GPIO20 RX、USB Serial/JTAG 日志及 Improv Serial 配网。ESPHome 固定到 2026.11.3；发布门槛包含全部配置真实编译、完整镜像校验和网页集成测试。
+
+页面随型号切换供电、串口输出引脚、波特率提示和能力限制。**LD2410S / LD2420 按说明接 3.3V；LD2412 本例选 +5V 输入，不能把 5V 接到其 3V3 引脚。**
+
+README 只保留项目与通用使用说明，各型号说明拆至 `docs/models/` 并在“已适配”表中引用，开发资料迁移到 `docs/development.md`。
+
+下载 `yaml-examples.zip` 后保留共享 `common/` 目录；legacy 配置还引用基础型号 YAML。`.factory.bin` 是浏览器/串口安装使用的完整镜像，从地址 0 写入；`.ota.bin` 仅用于 OTA。附件提供构建元数据与 SHA-256。
+
+本批次按要求不做真机测试，所有型号保持“实机待验证”。软件适配和编译通过不代表已确认现场检测准确度或实际无线配网。

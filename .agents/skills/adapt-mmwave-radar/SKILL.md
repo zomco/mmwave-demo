@@ -5,7 +5,7 @@ description: 为 mmwave-demo 仓库适配新的毫米波雷达型号，优先复
 
 # 毫米波雷达适配
 
-在用户指定的 mmwave-demo 仓库中工作。先读取 `README.md`、`catalog.json`、`requirements.txt`、`.github/workflows/firmware.yml` 和 `firmware/ld2450.yaml`。用户本轮指定的硬件和范围优先；不要修改无关仓库或擅自升级已有型号的工具链。
+在用户指定的 mmwave-demo 仓库中工作。先读取 `README.md`、`docs/development.md`、`catalog.json`、`requirements.txt`、`.github/workflows/firmware.yml`、`firmware/common/esp32c3.yaml` 和目标型号的参考配置。用户本轮指定的硬件和范围优先；不要修改无关仓库。仅在组件需求或已确认的安全修复等有依据的情况下升级固定工具链，并重编译已有型号。
 
 本仓库使用 SHA-256 Git 对象格式（完整提交 ID 为 64 位）。发布脚本兼容 40/64 位 ID，GitHub Actions checkout 必须使用支持 SHA-256 的版本（当前固定 v7.0.1），不能退回 v4。
 
@@ -36,13 +36,14 @@ description: 为 mmwave-demo 仓库适配新的毫米波雷达型号，优先复
 
 ## 接入与验证
 
-1. 在 `firmware/` 新建可复用 YAML；不同波特率可用本地 `!include` package。继承 GPIO、USB 与配网约定，但按型号选择实体，不把 LD2450 字段套到别的雷达。
-2. 更新 `catalog.json`。`adapted` 型号需包含唯一 profile id、config、device_name、baud_rate、project_name。`project_name` 与 YAML `esphome.project.name` 一致。新适配 `hardware_verified: false`。
+1. 在 `firmware/` 新建 YAML，引用 `common/esp32c3.yaml`；不同波特率可用本地 `!include` package。继承 GPIO、USB 与配网约定，但按型号选择实体，不把 LD2450 字段套到别的雷达。
+2. 更新 `catalog.json`。`adapted` 型号需包含唯一 profile id、config、device_name、baud_rate、project_name。`project_name` 与 YAML `esphome.project.name` 一致。填写 `guide`（`docs/models/<型号>.md`）、`wiring`、`uart_note`、`capability_note`，供电和串口引脚必须核对该型号手册。某个 profile 输出脚不同，用 `radar_tx_pin` 覆盖，例如 LD2420 旧版 OT2。新适配 `hardware_verified: false`。
 3. 使用固定 `requirements.txt` 安装环境，运行每个新增配置的 ESPHome `config` 与真正的 `compile`。仅校验 YAML 或生成 C++ 不算编译通过。
 4. 执行 `python scripts/release.py collect --profile <id> --version <实际编译版本> --commit <完整提交ID>`，检查真实镜像。当前 ESPHome 使用原生 ESP-IDF build 目录，脚本通过 storage JSON 定位；不要假定 `.pioenvs` 路径。
 5. 运行全部发布单元测试、`npm run test:unit`、`npm run bundle`、站点组装与 `npm test`。改进浏览器测试以遍历当前清单，不能漏测新增型号。站点必须在 GitHub 项目子路径可用，manifest 相对路径指向同源完整 factory 镜像、ESP32-C3、offset 0。
 6. 新外部组件需随 YAML 下载/Release 包一起提供，并测试下载包独立解压后能找到组件；现有打包脚本只复制 `firmware/`，必须相应扩展，不能漏掉 `components/`。
-7. 更新 README 的新型号接线/限制与 `docs/verification.md`；页面当前的接线和波特率提示针对 LD2450，扩展多型号时应让这些内容随型号变化，不能给其他雷达展示错误电气参数。运行 `python scripts/readme_tables.py` 和 `--check` 同步三个独立状态表。
+7. 型号接线、功能、限制与文档来源放在 `docs/models/<型号>.md`，开发流程放在 `docs/development.md`，验证证据放在 `docs/verification.md`。README 仅保留项目介绍、通用使用说明和三张状态表；“已适配”表必须链接型号独立文档。运行 `python scripts/readme_tables.py` 和 `--check`。页面的接线、波特率和能力提示必须随型号/profile 切换，并验证低电压模块及特殊 TX 引脚没有沿用其他型号的参数。
+8. 示例 ZIP 必须保留 `common/` 及间接 include。从已组装站点下载 ZIP、独立解压并校验全部入口 YAML；禁止让单文件下载造成共享文件丢失而无提示。
 
 ## 发布和实机记录
 
@@ -53,6 +54,8 @@ description: 为 mmwave-demo 仓库适配新的毫米波雷达型号，优先复
 首次设置 Pages 或在 fork 发布时，检查 `github-pages` 环境的部署规则包含 main 分支和 `v*` 标签；默认仅有 main 会阻止稳定版标签部署。
 
 软件通过与硬件通过分开报告。未经确认不要覆盖已连接但用途不明的 USB 设备。实机验证按 `docs/verification.md` 检查实际烧录、ESPHome Web Improv 配网、USB 日志、断电重连和雷达目标行为；完成并记录证据后才修改 `hardware_verified`。
+
+用户明确暂不需要真机验证时，完成配置、真实编译、发布和文档即可，不连接串口、不要求现场配合；保持 `hardware_verified: false`，不能将未实测型号列为无法适配。
 
 实机排查时保留以下区别：
 

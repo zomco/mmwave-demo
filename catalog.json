@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "esphome_version": "2026.11.2",
+  "esphome_version": "2026.11.3",
   "models": [
     {
       "id": "ld2450",
@@ -27,49 +27,200 @@
           "baud_rate": 9600,
           "project_name": "zomco.mmwave_ld2450"
         }
-      ]
+      ],
+      "guide": "docs/models/ld2450.md",
+      "uart_note": "需与雷达当前设置一致。通常为 256000；雷达固件 2.14.25112412 重置后为 9600。",
+      "capability_note": "主要用于运动目标追踪，不保证长时间完全静止的人体检测。雷达固件至少为 V2.02.23090617。",
+      "wiring": {
+        "power_pin": "5V",
+        "radar_power_pin": "VCC / 5V",
+        "radar_rx_pin": "RX",
+        "radar_tx_pin": "TX",
+        "note": "按模块丝印核对引脚，不按排针顺序猜测。UART 使用 3.3V 电平，必须共地。"
+      }
     },
     {
       "id": "ld2410",
       "name": "HLK-LD2410 / LD2410B / LD2410C",
-      "status": "planned",
+      "status": "adapted",
       "documentation": "https://esphome.io/components/sensor/ld2410/",
-      "reason": "优先使用官方 ld2410 组件；待接线核对和编译、实机验证"
+      "component": "ld2410",
+      "description": "人体存在检测 · 动/静距离与能量 · 9 个距离门",
+      "hardware_verified": false,
+      "guide": "docs/models/ld2410.md",
+      "uart_note": "LD2410、LD2410B、LD2410C 共用 256000 baud 配置；不适用于 LD2410S。",
+      "capability_note": "支持运动及静止人体存在检测；原版、B、C 的蓝牙等附加功能不同。工程模式用于距离门调试。",
+      "wiring": {
+        "power_pin": "5V",
+        "radar_power_pin": "VCC / 5V",
+        "radar_rx_pin": "RX",
+        "radar_tx_pin": "TX",
+        "note": "按模块丝印核对引脚，不按排针顺序猜测。UART 使用 3.3V 电平，必须共地。"
+      },
+      "profiles": [
+        {
+          "id": "ld2410",
+          "label": "256000 baud · 默认配置",
+          "config": "firmware/ld2410.yaml",
+          "device_name": "mmwave-ld2410",
+          "baud_rate": 256000,
+          "project_name": "zomco.mmwave_ld2410"
+        }
+      ]
     },
     {
       "id": "ld2410s",
       "name": "HLK-LD2410S",
-      "status": "planned",
+      "status": "adapted",
       "documentation": "https://esphome.io/components/sensor/ld2410s/",
-      "reason": "官方组件；低功耗型号单独适配"
+      "component": "ld2410s",
+      "description": "低功耗人体存在检测 · 距离 · 上报频率调节",
+      "hardware_verified": false,
+      "guide": "docs/models/ld2410s.md",
+      "uart_note": "固定 115200 baud；GPIO20 接模块 OT1（串口 TX），不是普通 OUT 存在信号。",
+      "capability_note": "模块使用 3.3V，不能接 5V。官方组件启动后切换为最简输出模式；本固件不让 ESP32 进入深睡眠。",
+      "wiring": {
+        "power_pin": "3V3",
+        "radar_power_pin": "3V3",
+        "radar_rx_pin": "RX",
+        "radar_tx_pin": "OT1",
+        "note": "按模块丝印核对引脚，不按排针顺序猜测。UART 使用 3.3V 电平，必须共地。不能给雷达 3V3 引脚接 5V。"
+      },
+      "profiles": [
+        {
+          "id": "ld2410s",
+          "label": "115200 baud · 默认配置",
+          "config": "firmware/ld2410s.yaml",
+          "device_name": "mmwave-ld2410s",
+          "baud_rate": 115200,
+          "project_name": "zomco.mmwave_ld2410s"
+        }
+      ]
     },
     {
       "id": "ld2412",
       "name": "HLK-LD2412",
-      "status": "planned",
+      "status": "adapted",
       "documentation": "https://esphome.io/components/sensor/ld2412/",
-      "reason": "官方组件；待适配"
+      "component": "ld2412",
+      "description": "人体存在检测 · 动/静能量 · 14 个距离门",
+      "hardware_verified": false,
+      "guide": "docs/models/ld2412.md",
+      "uart_note": "默认 115200 baud；若曾改过雷达波特率，先用厂商工具恢复匹配设置。",
+      "capability_note": "使用 +5V 供电引脚；模块也有 3V3 输入，两种供电任选其一。提供动态背景校正，执行时保持现场无人。",
+      "wiring": {
+        "power_pin": "5V",
+        "radar_power_pin": "+5V",
+        "radar_rx_pin": "RX",
+        "radar_tx_pin": "TX",
+        "note": "按模块丝印核对引脚，不按排针顺序猜测。UART 使用 3.3V 电平，必须共地。"
+      },
+      "profiles": [
+        {
+          "id": "ld2412",
+          "label": "115200 baud · 默认配置",
+          "config": "firmware/ld2412.yaml",
+          "device_name": "mmwave-ld2412",
+          "baud_rate": 115200,
+          "project_name": "zomco.mmwave_ld2412"
+        }
+      ]
     },
     {
       "id": "ld2420",
       "name": "HLK-LD2420",
-      "status": "planned",
+      "status": "adapted",
       "documentation": "https://esphome.io/components/sensor/ld2420/",
-      "reason": "官方组件；待适配"
+      "component": "ld2420",
+      "description": "人体存在检测 · 移动距离 · 距离门阈值校准",
+      "hardware_verified": false,
+      "guide": "docs/models/ld2420.md",
+      "uart_note": "雷达固件 ≥1.5.3：115200 / OT1；≤1.5.2：256000 / OT2。配置和接线必须同时匹配。",
+      "capability_note": "仅接 3.3V。固件 ≥1.5.4 支持能量与动态校准；旧版使用 Simple 模式。校准完成需点击 Apply 保存。",
+      "wiring": {
+        "power_pin": "3V3",
+        "radar_power_pin": "3V3",
+        "radar_rx_pin": "RX",
+        "radar_tx_pin": "OT1",
+        "note": "按模块丝印核对引脚，不按排针顺序猜测。UART 使用 3.3V 电平，必须共地。不能给雷达 3V3 引脚接 5V。"
+      },
+      "profiles": [
+        {
+          "id": "ld2420",
+          "label": "115200 baud · 雷达固件 ≥1.5.3 / OT1",
+          "config": "firmware/ld2420.yaml",
+          "device_name": "mmwave-ld2420",
+          "baud_rate": 115200,
+          "project_name": "zomco.mmwave_ld2420"
+        },
+        {
+          "id": "ld2420-legacy",
+          "label": "256000 baud · 雷达固件 ≤1.5.2 / OT2",
+          "config": "firmware/ld2420-legacy.yaml",
+          "device_name": "mmwave-ld2420-legacy",
+          "baud_rate": 256000,
+          "project_name": "zomco.mmwave_ld2420",
+          "radar_tx_pin": "OT2"
+        }
+      ]
     },
     {
       "id": "ld2460",
       "name": "HLK-LD2460",
-      "status": "planned",
+      "status": "adapted",
       "documentation": "https://esphome.io/components/sensor/ld2460/",
-      "reason": "官方组件；适配前确认固定 ESPHome 版本是否包含该组件"
+      "component": "ld2460",
+      "description": "多目标轨迹追踪 · 最多 5 个目标 · 米制坐标",
+      "hardware_verified": false,
+      "guide": "docs/models/ld2460.md",
+      "uart_note": "默认 115200 baud；TX 和 RX 都必须连接，用于查询安装模式。",
+      "capability_note": "官方组件提供目标数量及 5 组 X/Y、距离、角度；不提供区域和雷达参数控制。角度含义取决于侧装/顶装。",
+      "wiring": {
+        "power_pin": "5V",
+        "radar_power_pin": "5V",
+        "radar_rx_pin": "RX",
+        "radar_tx_pin": "TX",
+        "note": "按模块丝印核对引脚，不按排针顺序猜测。UART 使用 3.3V 电平，必须共地。"
+      },
+      "profiles": [
+        {
+          "id": "ld2460",
+          "label": "115200 baud · 默认配置",
+          "config": "firmware/ld2460.yaml",
+          "device_name": "mmwave-ld2460",
+          "baud_rate": 115200,
+          "project_name": "zomco.mmwave_ld2460"
+        }
+      ]
     },
     {
       "id": "rd03d",
       "name": "Ai-Thinker RD-03D",
-      "status": "planned",
+      "status": "adapted",
       "documentation": "https://esphome.io/components/sensor/rd03d/",
-      "reason": "官方组件；待适配"
+      "component": "rd03d",
+      "description": "多目标运动追踪 · 最多 3 个目标 · 位置和速度",
+      "hardware_verified": false,
+      "guide": "docs/models/rd03d.md",
+      "uart_note": "固定 256000 baud。本示例保留雷达当前追踪模式，不在启动时写入模式指令。",
+      "capability_note": "主要检测移动目标，不能可靠检测或测距完全静止物体。每秒发布一次追踪数据。",
+      "wiring": {
+        "power_pin": "5V",
+        "radar_power_pin": "VCC / 5V",
+        "radar_rx_pin": "RX",
+        "radar_tx_pin": "TX",
+        "note": "按模块丝印核对引脚，不按排针顺序猜测。UART 使用 3.3V 电平，必须共地。"
+      },
+      "profiles": [
+        {
+          "id": "rd03d",
+          "label": "256000 baud · 默认配置",
+          "config": "firmware/rd03d.yaml",
+          "device_name": "mmwave-rd03d",
+          "baud_rate": 256000,
+          "project_name": "zomco.mmwave_rd03d"
+        }
+      ]
     }
   ]
 }

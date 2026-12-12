@@ -28,6 +28,16 @@ async function showProfile() {
   $("firmware-title").textContent = model.name;
   $("description").textContent = model.description;
   $("component-docs").href = model.documentation;
+  $("model-guide").href = model.guide_url;
+  $("uart-note").textContent = model.uart_note;
+  $("wiring-caption").textContent = `ESP32-C3 SuperMini ↔ ${model.name}`;
+  $("radar-heading").textContent = model.name;
+  $("power-pin").textContent = model.wiring.power_pin;
+  $("radar-power-pin").textContent = model.wiring.radar_power_pin;
+  $("radar-rx-pin").textContent = model.wiring.radar_rx_pin;
+  $("radar-tx-pin").textContent = profile.radar_tx_pin || model.wiring.radar_tx_pin;
+  $("wiring-note").textContent = model.wiring.note;
+  $("capability-note").textContent = model.capability_note;
   $("uart-info").textContent = `TX GPIO21 / RX GPIO20 · ${profile.baud_rate}`;
   $("verification").textContent = model.hardware_verified ? "编译通过 · 实机已验证" : "编译通过 · 实机待验证";
   status("正在检查烧录清单…");
@@ -41,7 +51,7 @@ async function showProfile() {
     $("download-yaml").href = localURL(profile.yaml, document.baseURI);
     $("downloads").hidden = false;
     $("checksum-details").hidden = false;
-    $("yaml-note").hidden = profile.id !== "ld2450-9600";
+    $("yaml-note").hidden = false;
     $("provenance").textContent = `Git ${data.commit} · ${(profile.size / 1024).toFixed(0)} KiB`;
     $("checksum").textContent = `SHA-256 ${profile.sha256}`;
     if (!window.isSecureContext) {

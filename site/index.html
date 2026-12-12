@@ -44,8 +44,9 @@
           <p id="description" class="muted">固件清单加载后即可选择。</p>
           <label for="profile">雷达 UART 波特率</label>
           <select id="profile" disabled><option>等待型号选择</option></select>
-          <p class="hint">需与雷达当前设置一致。LD2450 通常为 256000；雷达固件 2.14.25112412 重置后为 9600。</p>
-          <a id="component-docs" class="text-link" href="https://esphome.io/components/sensor/ld2450/" target="_blank" rel="noopener">查看官方组件说明 ↗</a>
+          <p id="uart-note" class="hint">选择型号后查看波特率要求。</p>
+          <a id="model-guide" class="text-link" target="_blank" rel="noopener">型号使用说明 ↗</a>
+          <a id="component-docs" class="text-link" target="_blank" rel="noopener">官方组件 ↗</a>
         </div>
         <div class="installation">
           <div class="section-heading"><p class="eyebrow">02 / 连接与烧录</p><span id="release-badge" class="badge">读取版本</span></div>
@@ -64,7 +65,7 @@
             <a id="download-yaml" download>示例 YAML ↓</a>
             <a href="./SHA256SUMS" download>SHA-256 ↓</a>
           </div>
-          <p id="yaml-note" class="hint" hidden>9600 配置引用基础文件，请同时下载 <a href="./yaml/ld2450.yaml" download>ld2450.yaml</a>，放在同一目录。</p>
+          <p id="yaml-note" class="hint" hidden>示例引用共享配置。建议下载 <a href="./yaml-examples.zip" download>完整 YAML 示例 ZIP ↓</a>，解压后保留目录结构。</p>
           <details id="checksum-details" hidden><summary>固件来源与校验</summary><p id="provenance" class="mono"></p><p id="checksum" class="mono"></p></details>
         </div>
       </section>
@@ -75,16 +76,16 @@
           <article class="wiring">
             <span class="step">01</span><h3>断电接线</h3>
             <table>
-              <caption>ESP32-C3 SuperMini ↔ LD2450</caption>
-              <thead><tr><th scope="col">SuperMini</th><th scope="col">方向</th><th scope="col">LD2450</th></tr></thead>
+              <caption id="wiring-caption">选择型号后查看接线</caption>
+              <thead><tr><th scope="col">SuperMini</th><th scope="col">方向</th><th id="radar-heading" scope="col">雷达</th></tr></thead>
               <tbody>
-                <tr><td>5V</td><td>→</td><td>VCC / 5V</td></tr>
+                <tr><td id="power-pin">—</td><td>→</td><td id="radar-power-pin">—</td></tr>
                 <tr><td>GND</td><td>—</td><td>GND</td></tr>
-                <tr><td>GPIO21 · TX</td><td>→</td><td>RX</td></tr>
-                <tr><td>GPIO20 · RX</td><td>←</td><td>TX</td></tr>
+                <tr><td>GPIO21 · TX</td><td>→</td><td id="radar-rx-pin">—</td></tr>
+                <tr><td>GPIO20 · RX</td><td>←</td><td id="radar-tx-pin">—</td></tr>
               </tbody>
             </table>
-            <p class="hint">按模块丝印接线，不按排针顺序猜测。LD2450 使用 5V 供电、3.3V UART 电平；必须共地。</p>
+            <p id="wiring-note" class="hint">请先选择型号，并阅读该型号使用说明。</p>
           </article>
           <article>
             <span class="step">02</span><h3>写入固件</h3>
@@ -103,8 +104,8 @@
       <section class="faq" aria-labelledby="faq-title">
         <h2 id="faq-title">接下来，可能会用到</h2>
         <details><summary>浏览器支持与串口权限</summary><p>推荐桌面 Chrome 或 Edge。页面必须通过 HTTPS 或 localhost 打开，且浏览器提供 Web Serial。拒绝权限或取消端口选择后，可以再次点击连接。若找不到串口，检查数据线、USB 端口及设备驱动。</p></details>
-        <details><summary>有 USB 日志，但没有雷达数据？</summary><p>检查雷达供电、共地、TX/RX 交叉接线和波特率。LD2450 雷达自身固件至少需要 V2.02.23090617；可通过厂商 HLKRadarTool 更新。这里烧录的是 ESP32 主控固件，不会升级雷达模块内部固件。</p></details>
-        <details><summary>可以检测完全静止的人吗？</summary><p>LD2450 主要用于运动目标的位置追踪，不应把长时间静止人体检测视为可靠保证。请结合安装位置、场景和实测结果使用。</p></details>
+        <details><summary>有 USB 日志，但没有雷达数据？</summary><p>检查对应型号的供电、共地、TX/RX 接线、波特率及雷达固件要求。这里烧录的是 ESP32 主控固件，不会升级雷达模块内部固件。不同版本可能需要不同的输出引脚，请参照型号使用说明。</p></details>
+        <details><summary>所选型号有哪些能力和限制？</summary><p id="capability-note">选择型号后显示。</p></details>
         <details><summary>如何使用 Home Assistant 与 OTA？</summary><p>配网后添加 ESPHome 集成。通用示例未内置私人凭据，API 与 OTA 默认无认证，仅适用于可信局域网；长期使用前建议下载 YAML，加入独立的 API 加密密钥和 OTA 密码后自行编译。</p></details>
       </section>
     </main>

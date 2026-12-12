@@ -53,6 +53,17 @@ def catalog(root=ROOT):
             continue
         if not model.get("profiles"):
             raise ValueError("Adapted model has no profiles")
+        guide = model.get("guide", "")
+        if not guide.startswith("docs/models/") or not guide.endswith(".md") or not inside(root, guide).is_file():
+            raise ValueError("Adapted model needs an existing model guide under docs/models/")
+        wiring = model.get("wiring", {})
+        if any(not isinstance(wiring.get(key), str) or not wiring[key].strip()
+               for key in ("power_pin", "radar_power_pin", "radar_rx_pin", "radar_tx_pin", "note")):
+            raise ValueError("Adapted model needs complete wiring information")
+        if wiring["power_pin"] not in {"5V", "3V3"}:
+            raise ValueError("Unsupported power pin")
+        if any(not model.get(key) for key in ("component", "uart_note", "capability_note")):
+            raise ValueError("Adapted model needs component and usage notes")
         for profile in model["profiles"]:
             if not SLUG.fullmatch(profile["id"]) or profile["id"] in profile_ids:
                 raise ValueError("Invalid or duplicate profile id")
@@ -173,12 +184,15 @@ def assemble(artifacts, output, root=ROOT):
     if not (output / "assets" / "install-button.js").is_file():
         raise ValueError("Run npm run bundle before assembling the site")
     shutil.copytree(Path(root) / "firmware", output / "yaml", ignore=shutil.ignore_patterns(".esphome", "secrets.yaml"))
+    # All example packages must remain usable after downloading/extracting.
+    shutil.make_archive(str(output / "yaml-examples"), "zip", output / "yaml")
     version, commit, _ = identity
     public = {"version": version, "commit": commit, "esphome_version": data["esphome_version"], "models": []}
     for model in data["models"]:
         if model["status"] != "adapted":
             continue
         item = {k: v for k, v in model.items() if k != "profiles"}
+        item["guide_url"] = f'https://github.com/zomco/mmwave-demo/blob/{commit}/{model["guide"]}'
         item["profiles"] = []
         for profile in model["profiles"]:
             source = Path(artifacts) / profile["id"]

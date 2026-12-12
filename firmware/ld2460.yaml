@@ -1,0 +1,103 @@
+# Model guide: ../docs/models/ld2460.md
+substitutions:
+  device_name: mmwave-ld2460
+  friendly_name: LD2460 Radar
+  project_name: zomco.mmwave_ld2460
+  radar_baud_rate: '115200'
+packages:
+  base: !include common/esp32c3.yaml
+ld2460:
+  id: radar
+  uart_id: radar_uart
+sensor:
+- platform: ld2460
+  ld2460_id: radar
+  target_count:
+    name: Target Count
+    filters:
+    - throttle_with_priority: 1s
+  target_1:
+    x:
+      name: Target 1 X
+      filters:
+      - throttle_with_priority: 1s
+    y:
+      name: Target 1 Y
+      filters:
+      - throttle_with_priority: 1s
+    distance:
+      name: Target 1 Distance
+      filters:
+      - throttle_with_priority: 1s
+    angle:
+      name: Target 1 Angle
+      filters:
+      - throttle_with_priority: 1s
+  target_2:
+    x:
+      name: Target 2 X
+      filters:
+      - throttle_with_priority: 1s
+    y:
+      name: Target 2 Y
+      filters:
+      - throttle_with_priority: 1s
+    distance:
+      name: Target 2 Distance
+      filters:
+      - throttle_with_priority: 1s
+    angle:
+      name: Target 2 Angle
+      filters:
+      - throttle_with_priority: 1s
+  target_3:
+    x:
+      name: Target 3 X
+      filters:
+      - throttle_with_priority: 1s
+    y:
+      name: Target 3 Y
+      filters:
+      - throttle_with_priority: 1s
+    distance:
+      name: Target 3 Distance
+      filters:
+      - throttle_with_priority: 1s
+    angle:
+      name: Target 3 Angle
+      filters:
+      - throttle_with_priority: 1s
+  target_4:
+    x:
+      name: Target 4 X
+      filters:
+      - throttle_with_priority: 1s
+    y:
+      name: Target 4 Y
+      filters:
+      - throttle_with_priority: 1s
+    distance:
+      name: Target 4 Distance
+      filters:
+      - throttle_with_priority: 1s
+    angle:
+      name: Target 4 Angle
+      filters:
+      - throttle_with_priority: 1s
+  target_5:
+    x:
+      name: Target 5 X
+      filters:
+      - throttle_with_priority: 1s
+    y:
+      name: Target 5 Y
+      filters:
+      - throttle_with_priority: 1s
+    distance:
+      name: Target 5 Distance
+      filters:
+      - throttle_with_priority: 1s
+    angle:
+      name: Target 5 Angle
+      filters:
+      - throttle_with_priority: 1s

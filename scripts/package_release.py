@@ -16,7 +16,7 @@ def package(site=Path("dist"), output=Path("release-downloads")):
                 shutil.copy2(folder / f"firmware.{kind}.bin", output / f'{profile["id"]}.{kind}.bin')
             shutil.copy2(folder / "build.json", output / f'{profile["id"]}.build.json')
     # Preserve package/include paths for users downloading the examples.
-    shutil.make_archive(str(output / "yaml-examples"), "zip", site / "yaml")
+    shutil.copy2(site / "yaml-examples.zip", output / "yaml-examples.zip")
     shutil.copy2(site / "catalog.json", output / "catalog.json")
     checksum = "\n".join(f"{sha256(p)}  {p.name}" for p in sorted(output.iterdir()))
     (output / "SHA256SUMS").write_text(checksum + "\n", encoding="utf-8")

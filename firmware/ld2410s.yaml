@@ -1,0 +1,44 @@
+# Model guide: ../docs/models/ld2410s.md
+substitutions:
+  device_name: mmwave-ld2410s
+  friendly_name: LD2410S Radar
+  project_name: zomco.mmwave_ld2410s
+  radar_baud_rate: '115200'
+packages:
+  base: !include common/esp32c3.yaml
+ld2410s:
+  id: radar
+  uart_id: radar_uart
+binary_sensor:
+- platform: ld2410s
+  ld2410s_id: radar
+  has_target:
+    name: Presence
+sensor:
+- platform: ld2410s
+  ld2410s_id: radar
+  distance:
+    name: Distance
+text_sensor:
+- platform: ld2410s
+  ld2410s_id: radar
+  version:
+    name: Radar Firmware Version
+number:
+- platform: ld2410s
+  ld2410s_id: radar
+  max_distance:
+    name: Max Distance
+  min_distance:
+    name: Min Distance
+  no_delay:
+    name: No Delay
+  status_reporting_frequency:
+    name: Status Reporting Frequency
+  distance_reporting_frequency:
+    name: Distance Reporting Frequency
+select:
+- platform: ld2410s
+  ld2410s_id: radar
+  response_speed:
+    name: Response Speed

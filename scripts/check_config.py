@@ -19,7 +19,8 @@ def check(profile, version):
     config = read_config({"firmware_version": version})
     require(config is not None, f'{profile["id"]}: ESPHome validation failed')
     esp32 = config["esp32"]
-    require(esp32["variant"] == "ESP32C3" and esp32["flash_size"] == "4MB", "Expected ESP32-C3 / 4MB")
+    require(esp32["variant"] == "ESP32C3" and esp32["flash_size"] == "4MB"
+            and esp32["board"] == "esp32-c3-devkitm-1", "Expected SuperMini-compatible ESP32-C3 / 4MB")
     require(esp32["framework"]["type"] == "esp-idf", "Expected ESP-IDF")
     logger = config["logger"]
     require(logger["hardware_uart"] == "USB_SERIAL_JTAG" and logger["baud_rate"] == 115200, "Logs must use native USB / 115200")
@@ -31,12 +32,14 @@ def check(profile, version):
     require(config["esphome"]["project"]["name"] == profile["project_name"], "Project name differs from catalog")
     require(config["esphome"]["project"]["version"] == version, "Project version override failed")
     buses = config["uart"]
-    require(any(
+    require(len(buses) == 1 and any(
         bus.get("tx_pin", {}).get("number") == 21
         and bus.get("rx_pin", {}).get("number") == 20
         and bus["baud_rate"] == profile["baud_rate"]
+        and bus["parity"] == "NONE" and bus["stop_bits"] == 1
         for bus in buses
     ), "Radar UART pins/baud rate differ from the hardware contract")
+    require(profile["model_id"] in config, "Expected official radar component is missing")
     print(f'{profile["id"]}: validated resolved hardware, Improv and version settings')
 
 

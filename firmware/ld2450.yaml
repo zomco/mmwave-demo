@@ -1,64 +1,17 @@
-# ESP32-C3 SuperMini (4 MB flash, native USB).
-# Cross UART wires: GPIO21 -> radar RX; GPIO20 <- radar TX.
-# Provision Wi-Fi with https://web.esphome.io/ over the USB connector.
+# Model guide: ../docs/models/ld2450.md
 substitutions:
   device_name: mmwave-ld2450
   friendly_name: LD2450 Radar
-  firmware_version: "1.0.0"
+  project_name: zomco.mmwave_ld2450
   radar_baud_rate: "256000"
-
-esphome:
-  name: ${device_name}
-  friendly_name: ${friendly_name}
-  name_add_mac_suffix: true
-  min_version: 2026.11.2
-  project:
-    name: zomco.mmwave_ld2450
-    version: ${firmware_version}
-
-esp32:
-  board: esp32-c3-devkitm-1
-  variant: ESP32C3
-  flash_size: 4MB
-  framework:
-    type: esp-idf
-
-# UART0's GPIO20/21 belong to the radar; logs and Improv use native USB.
-# Do not set baud_rate: 0: Improv needs the serial logger.
-logger:
-  hardware_uart: USB_SERIAL_JTAG
-  baud_rate: 115200
-  level: DEBUG
-
-wifi:
-  # Credentials are supplied at runtime by Improv Serial, never baked into releases.
-  reboot_timeout: 0s
-
-improv_serial:
-
-api:
-  # This device also works standalone, without a Home Assistant connection.
-  reboot_timeout: 0s
-
-# Optional local OTA. Add a private password before using on an untrusted LAN.
-ota:
-  - platform: esphome
-
-uart:
-  id: radar_uart
-  tx_pin: GPIO21
-  rx_pin: GPIO20
-  baud_rate: ${radar_baud_rate}
-  parity: NONE
-  stop_bits: 1
+packages:
+  base: !include common/esp32c3.yaml
 
 ld2450:
   id: radar
   uart_id: radar_uart
 
 binary_sensor:
-  - platform: status
-    name: Device Online
   - platform: ld2450
     ld2450_id: radar
     has_target:
@@ -69,11 +22,6 @@ binary_sensor:
       name: Still Target
 
 sensor:
-  - platform: uptime
-    name: Uptime
-  - platform: wifi_signal
-    name: Wi-Fi Signal
-    update_interval: 60s
   - platform: ld2450
     ld2450_id: radar
     target_count:
@@ -144,9 +92,6 @@ sensor:
         name: Zone 3 Moving Target Count
 
 text_sensor:
-  - platform: wifi_info
-    ip_address:
-      name: IP Address
   - platform: ld2450
     ld2450_id: radar
     version:
@@ -213,9 +158,6 @@ select:
       name: Zone Type
 
 button:
-  - platform: restart
-    name: ESP32 Restart
-    entity_category: diagnostic
   - platform: ld2450
     ld2450_id: radar
     restart:

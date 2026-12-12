@@ -9,16 +9,18 @@ START, END = "<!-- model-tables:start -->", "<!-- model-tables:end -->"
 
 
 def tables(data):
-    lines = [START, "", "### 已完成软件适配", "", "| 型号 | 官方组件 | 固件配置 | 验证状态 |", "| --- | --- | --- | --- |"]
+    lines = [START, "", "### 已适配", "", "| 型号 | 使用说明 | 固件配置 | 验证状态 |", "| --- | --- | --- | --- |"]
     for model in data["models"]:
         if model["status"] == "adapted":
             configs = " / ".join(f'[{p["baud_rate"]} baud]({p["config"]})' for p in model["profiles"])
             hardware = "实机通过" if model["hardware_verified"] else "实机待验证"
-            lines.append(f'| {model["name"]} | [{model["component"]}]({model["documentation"]}) | {configs} | 编译与发布链路测试；{hardware} |')
+            lines.append(f'| {model["name"]} | [接线与功能]({model["guide"]}) | {configs} | 编译与发布链路测试；{hardware} |')
     lines += ["", "### 计划适配（官方组件优先）", "", "| 型号 | 官方文档 | 计划 |", "| --- | --- | --- |"]
     for model in data["models"]:
         if model["status"] == "planned":
             lines.append(f'| {model["name"]} | [组件说明]({model["documentation"]}) | {model["reason"]} |')
+    if not any(m["status"] == "planned" for m in data["models"]):
+        lines.append("| 暂无待适配型号 | — | 本批次计划型号已完成软件适配，后续优先扩展官方组件支持的型号 |")
     lines += ["", "### 无法适配", "", "| 型号 | 原因与证据 |", "| --- | --- |"]
     unsupported = [m for m in data["models"] if m["status"] == "unsupported"]
     if not unsupported:

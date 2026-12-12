@@ -5,6 +5,8 @@ import struct
 import sys
 import tempfile
 import unittest
+import zipfile
+import re
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import release
@@ -19,6 +21,8 @@ class ReleaseTests(unittest.TestCase):
         self.output = self.root / "dist"
         (self.root / "firmware").mkdir()
         (self.root / "firmware/ld2450.yaml").write_text("test: fixture")
+        (self.root / "docs/models").mkdir(parents=True)
+        (self.root / "docs/models/ld2450.md").write_text("# LD2450")
         (self.root / "site/assets").mkdir(parents=True)
         (self.root / "site/assets/install-button.js").write_text("// fixture")
         (self.root / "site/index.html").write_text("<html></html>")
@@ -26,7 +30,14 @@ class ReleaseTests(unittest.TestCase):
         self.profile = {"id": "ld2450", "config": "firmware/ld2450.yaml", "device_name": "mmwave-ld2450", "baud_rate": 256000, "project_name": "zomco.mmwave_ld2450"}
         self.data = {
             "schema_version": 1, "esphome_version": "2026.11.2",
-            "models": [{"id": "ld2450", "name": "LD2450", "status": "adapted", "documentation": "https://esphome.io/", "profiles": [self.profile]}],
+            "models": [{
+                "id": "ld2450", "name": "LD2450", "status": "adapted",
+                "component": "ld2450", "guide": "docs/models/ld2450.md",
+                "documentation": "https://esphome.io/", "profiles": [self.profile],
+                "uart_note": "256000", "capability_note": "Three targets",
+                "wiring": {"power_pin": "5V", "radar_power_pin": "VCC", "radar_rx_pin": "RX",
+                           "radar_tx_pin": "TX", "note": "Common ground"},
+            }],
         }
         self.write_catalog()
         self.make_artifact("ld2450")
@@ -57,6 +68,7 @@ class ReleaseTests(unittest.TestCase):
         manifest = release.read_json(self.output / result["models"][0]["profiles"][0]["manifest"])
         self.assertEqual(manifest["builds"], [{"chipFamily": "ESP32-C3", "parts": [{"path": "firmware.factory.bin", "offset": 0}]}])
         self.assertTrue((self.output / "yaml/ld2450.yaml").is_file())
+        self.assertIn("a" * 40, result["models"][0]["guide_url"])
         self.assertIn("firmware/1.0.0/ld2450/firmware.factory.bin", (self.output / "SHA256SUMS").read_text())
 
     def test_tampered_binary_stops_publication(self):
@@ -118,6 +130,39 @@ class ReleaseTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 release.catalog(self.root)
             self.data["models"][0]["profiles"].pop()
+
+    def test_missing_or_external_guide_and_incomplete_wiring_stop_publication(self):
+        model = self.data["models"][0]
+        for guide in ("docs/models/missing.md", "../private.md", "https://example.com/guide.md"):
+            with self.subTest(guide=guide):
+                model["guide"] = guide
+                self.write_catalog()
+                with self.assertRaisesRegex(ValueError, "guide"):
+                    release.catalog(self.root)
+        model["guide"] = "docs/models/ld2450.md"
+        del model["wiring"]["power_pin"]
+        self.write_catalog()
+        with self.assertRaisesRegex(ValueError, "wiring"):
+            release.catalog(self.root)
+
+    def test_download_archive_preserves_nested_includes_and_excludes_secrets(self):
+        common = self.root / "firmware/common"
+        common.mkdir()
+        (common / "esp32c3.yaml").write_text("logger: {}")
+        (self.root / "firmware/ld2450.yaml").write_text("packages:\n  base: !include common/esp32c3.yaml\n")
+        (self.root / "firmware/secrets.yaml").write_text("password: PRIVATE")
+        (self.root / "firmware/.esphome").mkdir()
+        (self.root / "firmware/.esphome/private.json").write_text("PRIVATE")
+        release.assemble(self.artifacts, self.output, self.root)
+        with zipfile.ZipFile(self.output / "yaml-examples.zip") as archive:
+            extracted = self.root / "extracted"
+            archive.extractall(extracted)
+            for path in extracted.rglob("*.yaml"):
+                for include in re.findall(r"!include\s+([^\s]+)", path.read_text()):
+                    self.assertTrue((path.parent / include).is_file())
+            self.assertTrue((extracted / "common/esp32c3.yaml").is_file())
+            self.assertFalse((extracted / "secrets.yaml").exists())
+            self.assertFalse((extracted / ".esphome").exists())
 
 
 if __name__ == "__main__":

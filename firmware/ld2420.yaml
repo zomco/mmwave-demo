@@ -1,0 +1,62 @@
+# Model guide: ../docs/models/ld2420.md
+substitutions:
+  device_name: mmwave-ld2420
+  friendly_name: LD2420 Radar
+  project_name: zomco.mmwave_ld2420
+  radar_baud_rate: '115200'
+packages:
+  base: !include common/esp32c3.yaml
+ld2420:
+  id: radar
+  uart_id: radar_uart
+binary_sensor:
+- platform: ld2420
+  ld2420_id: radar
+  has_target:
+    name: Presence
+sensor:
+- platform: ld2420
+  ld2420_id: radar
+  moving_distance:
+    name: Moving Distance
+text_sensor:
+- platform: ld2420
+  ld2420_id: radar
+  fw_version:
+    name: Radar Firmware Version
+number:
+- platform: ld2420
+  ld2420_id: radar
+  presence_timeout:
+    name: Presence Timeout
+  min_gate_distance:
+    name: Min Gate Distance
+  max_gate_distance:
+    name: Max Gate Distance
+  gate_select:
+    name: Gate Select
+  still_threshold:
+    name: Still Threshold
+  move_threshold:
+    name: Move Threshold
+  gate_move_sensitivity:
+    name: Gate Move Sensitivity
+  gate_still_sensitivity:
+    name: Gate Still Sensitivity
+select:
+- platform: ld2420
+  ld2420_id: radar
+  operating_mode:
+    name: Operating Mode
+button:
+- platform: ld2420
+  ld2420_id: radar
+  apply_config:
+    name: Apply Radar Configuration
+  restart_module:
+    name: Radar Restart
+  revert_config:
+    name: Revert Pending Changes
+  factory_reset:
+    name: Radar Factory Reset
+    disabled_by_default: true

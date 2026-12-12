@@ -10,6 +10,11 @@ test("loads real release assets under a GitHub Pages project path", async ({ pag
   const catalog = await (await request.get("./catalog.json")).json();
   for (const model of catalog.models) {
     await page.locator("#model").selectOption(model.id);
+    await expect(page.locator("#power-pin")).toHaveText(model.wiring.power_pin);
+    await expect(page.locator("#radar-power-pin")).toHaveText(model.wiring.radar_power_pin);
+    await expect(page.locator("#uart-note")).toHaveText(model.uart_note);
+    await expect(page.locator("#capability-note")).toHaveText(model.capability_note);
+    await expect(page.locator("#model-guide")).toHaveAttribute("href", model.guide_url);
     for (const profile of model.profiles) {
       await page.locator("#profile").selectOption(profile.id);
       await expect(page.locator("esp-web-install-button")).toHaveAttribute("manifest", new URL(profile.manifest, page.url()).href);
@@ -19,9 +24,14 @@ test("loads real release assets under a GitHub Pages project path", async ({ pag
       expect(binary[0]).toBe(0xE9);
       expect(binary.readUInt16LE(12)).toBe(5);
       expect(createHash("sha256").update(binary).digest("hex")).toBe(profile.sha256);
-      if (profile.id === "ld2450-9600") await expect(page.locator("#yaml-note")).toBeVisible();
+      await expect(page.locator("#radar-tx-pin")).toHaveText(profile.radar_tx_pin || model.wiring.radar_tx_pin);
+      await expect(page.locator("#yaml-note")).toBeVisible();
+      expect((await request.get(await page.locator("#download-yaml").getAttribute("href"))).ok()).toBeTruthy();
     }
   }
+  const archive = await request.get("./yaml-examples.zip");
+  expect(archive.ok()).toBeTruthy();
+  expect((await archive.body()).subarray(0, 2).toString()).toBe("PK");
   expect(errors).toEqual([]);
 });
 
@@ -69,11 +79,32 @@ test("unsupported browsers retain download access", async ({ page }) => {
 });
 
 test("desktop and mobile layouts do not overflow", async ({ page }) => {
+  const catalog = await (await page.request.get("./catalog.json")).json();
   for (const [width, height] of [[1440, 1100], [390, 844]]) {
     await page.setViewportSize({ width, height });
     await page.goto("./");
     await expect(page.locator("#downloads")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
     await page.screenshot({ path: `test-results/site-${width}.png`, fullPage: true });
+    for (const model of catalog.models) {
+      await page.locator("#model").selectOption(model.id);
+      await expect(page.locator("#firmware-title")).toHaveText(model.name);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+    }
   }
+});
+
+test("switching LD2420 firmware changes OT1/OT2 and keeps 3.3V power", async ({ page }) => {
+  await page.goto("./");
+  await expect(page.locator("#downloads")).toBeVisible();
+  await page.locator("#model").selectOption("ld2420");
+  await expect(page.locator("#power-pin")).toHaveText("3V3");
+  await expect(page.locator("#radar-tx-pin")).toHaveText("OT1");
+  await page.locator("#profile").selectOption("ld2420-legacy");
+  await expect(page.locator("#radar-tx-pin")).toHaveText("OT2");
+  await expect(page.locator("#uart-info")).toContainText("256000");
+  await page.locator("#model").selectOption("ld2410s");
+  await expect(page.locator("#radar-tx-pin")).toHaveText("OT1");
+  await expect(page.locator("#uart-info")).toContainText("115200");
+  await expect(page.locator("#power-pin")).toHaveText("3V3");
 });

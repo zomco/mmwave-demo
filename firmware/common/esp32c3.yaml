@@ -1,0 +1,66 @@
+# Shared hardware and USB provisioning. Keep this directory with the model YAML.
+substitutions:
+  firmware_version: "1.1.0"
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+  name_add_mac_suffix: true
+  min_version: 2026.11.3
+  project:
+    name: ${project_name}
+    version: ${firmware_version}
+
+esp32:
+  board: esp32-c3-devkitm-1
+  variant: ESP32C3
+  flash_size: 4MB
+  framework:
+    type: esp-idf
+
+# GPIO20/21 belong to the radar. USB logs and Improv share native USB.
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+  baud_rate: 115200
+  level: DEBUG
+
+wifi:
+  reboot_timeout: 0s
+
+improv_serial:
+
+api:
+  reboot_timeout: 0s
+
+# Public examples are for a trusted LAN. Add private API/OTA credentials locally.
+ota:
+  - platform: esphome
+
+uart:
+  id: radar_uart
+  tx_pin: GPIO21
+  rx_pin: GPIO20
+  baud_rate: ${radar_baud_rate}
+  parity: NONE
+  stop_bits: 1
+
+binary_sensor:
+  - platform: status
+    name: Device Online
+
+sensor:
+  - platform: uptime
+    name: Uptime
+  - platform: wifi_signal
+    name: Wi-Fi Signal
+    update_interval: 60s
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: IP Address
+
+button:
+  - platform: restart
+    name: ESP32 Restart
+    entity_category: diagnostic
