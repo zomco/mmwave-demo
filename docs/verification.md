@@ -110,3 +110,21 @@ Windows、Python 3.12、ESPHome 2026.11.2 / ESP-IDF 5.5.6：
 - ZIP 保留共享配置和间接 include，排除 `.esphome` 与 `secrets.yaml`。
 
 可复核的最终编译和测试结果以本次提交/发布标签的 [Actions](https://github.com/zomco/mmwave-demo/actions/workflows/firmware.yml) 及各附件 `build.json` 为准。本次没有打开串口、写入设备或执行配网、目标和区域实测，所有 `hardware_verified` 保持 `false`。历史 v1.0.1 的部分 LD2450 实机结果不自动延伸为新版或其他型号的验收。
+
+### 已完成的软件测试证据
+
+提交 `e8ab11475102939dca88f0a5f0450511b05a86c6ebc9fc35ddf6232558091224` 的 [完整 CI 运行](https://github.com/zomco/mmwave-demo/actions/runs/48925969171) 成功，九个 ESP-IDF 编译任务及站点集成测试均通过。12 项 Python 测试、3 项 JavaScript 单元测试通过；本地使用同批云端真实二进制组装站点，7 项 Edge 集成测试通过，1440px 桌面和 390px 手机截图检查正常。完整示例 ZIP 独立解压后，九个入口再次通过 ESPHome `config`。
+
+| 配置 | 完整镜像大小（bytes） | 编译/镜像校验 |
+| --- | --- | --- |
+| ld2410 | 856272 | 通过 |
+| ld2410s | 843440 | 通过 |
+| ld2412 | 858752 | 通过 |
+| ld2420 | 848752 | 通过 |
+| ld2420-legacy | 848752 | 通过 |
+| ld2450 | 857952 | 通过 |
+| ld2450-9600 | 857952 | 通过 |
+| ld2460 | 841248 | 通过 |
+| rd03d | 840576 | 通过 |
+
+上表为 `dev-e8ab1147` CI 构建；正式标签会重新注入发布版本并编译，附件大小与校验值以 Release 的 `build.json` 为准。本地 Windows 首轮 LD2410 底层工具链任务异常退出，限制编译并发后成功；全部型号的最终编译证据采用完整成功的云端运行。
