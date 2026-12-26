@@ -5,4 +5,5 @@ packages:
 
 substitutions:
   device_name: mmwave-ld2450-9600
+  project_name: zomco.mmwave_ld2450_9600
   radar_baud_rate: "9600"

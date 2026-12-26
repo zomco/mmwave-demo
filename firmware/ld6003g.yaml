@@ -1,0 +1,24 @@
+# Model guide: ../docs/models/ld6003g.md
+substitutions:
+  device_name: mmwave-ld6003g
+  friendly_name: LD6003G Radar
+  project_name: zomco.mmwave_ld6003g
+  radar_baud_rate: "1382400"
+  radar_buffer: "8192"
+packages:
+  base: !include common/esp32c3.yaml
+
+external_components:
+  - source: components
+    components: [hlk_radar]
+
+hlk_radar:
+  id: radar
+  uart_id: radar_uart
+  model: LD6003G
+
+sensor:
+  - platform: hlk_radar
+    gesture:
+      name: Gesture Code
+      force_update: true

@@ -36,6 +36,8 @@ jobs:
           python scripts/release.py validate
           python scripts/readme_tables.py --check
           python -m unittest discover -s tests -v
+          g++ -std=c++17 -Wall -Wextra -Werror -Ifirmware/components/hlk_radar tests/protocol_test.cpp firmware/components/hlk_radar/protocol.cpp -o /tmp/protocol-test
+          /tmp/protocol-test
           npm ci
           npm run test:unit
       - name: Build metadata
@@ -109,6 +111,11 @@ jobs:
           npm ci
           npm run bundle
           python scripts/release.py site
+      - name: Validate standalone YAML download with local component sources
+        run: |
+          pip install -r requirements.txt
+          unzip -q dist/yaml-examples.zip -d "$RUNNER_TEMP/examples"
+          python scripts/check_config.py --examples "$RUNNER_TEMP/examples" --version "${{ needs.validate.outputs.version }}"
       - name: Browser integration tests against real firmware
         run: |
           npx playwright install --with-deps chromium

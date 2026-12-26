@@ -12,7 +12,7 @@ def tables(data):
     lines = [START, "", "### 已适配", "", "| 型号 | 使用说明 | 固件配置 | 验证状态 |", "| --- | --- | --- | --- |"]
     for model in data["models"]:
         if model["status"] == "adapted":
-            configs = " / ".join(f'[{p["baud_rate"]} baud]({p["config"]})' for p in model["profiles"])
+            configs = " / ".join(f'[{"旧接线 " if p.get("legacy_wiring") else ""}{p["baud_rate"]} baud]({p["config"]})' for p in model["profiles"])
             hardware = "实机通过" if model["hardware_verified"] else "实机待验证"
             lines.append(f'| {model["name"]} | [接线与功能]({model["guide"]}) | {configs} | 编译与发布链路测试；{hardware} |')
     lines += ["", "### 计划适配（官方组件优先）", "", "| 型号 | 官方文档 | 计划 |", "| --- | --- | --- |"]

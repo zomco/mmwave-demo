@@ -60,7 +60,7 @@ def catalog(root=ROOT):
         if any(not isinstance(wiring.get(key), str) or not wiring[key].strip()
                for key in ("power_pin", "radar_power_pin", "radar_rx_pin", "radar_tx_pin", "note")):
             raise ValueError("Adapted model needs complete wiring information")
-        if wiring["power_pin"] not in {"5V", "3V3"}:
+        if wiring["power_pin"] not in {"5V", "3V3", "外接 3.3V", "外接 5V"}:
             raise ValueError("Unsupported power pin")
         if any(not model.get(key) for key in ("component", "uart_note", "capability_note")):
             raise ValueError("Adapted model needs component and usage notes")
@@ -68,6 +68,12 @@ def catalog(root=ROOT):
             if not SLUG.fullmatch(profile["id"]) or profile["id"] in profile_ids:
                 raise ValueError("Invalid or duplicate profile id")
             profile_ids.add(profile["id"])
+            if profile.get("legacy_wiring", False) is not False and (
+                profile["legacy_wiring"] is not True or model["id"] != "ld2450"
+                or profile["id"] not in {"ld2450-old", "ld2450-9600-old"}
+                or profile is model["profiles"][0]
+            ):
+                raise ValueError("Legacy GPIO21/20 is reserved for existing LD2450 devices")
             if not SLUG.fullmatch(profile["device_name"]):
                 raise ValueError("Invalid device name")
             if not inside(root, profile["config"]).is_file():
@@ -81,7 +87,7 @@ def catalog(root=ROOT):
 
 def profiles(data):
     return [
-        {**profile, "model_id": model["id"]}
+        {**profile, "model_id": model["id"], "component": model["component"]}
         for model in data["models"]
         if model["status"] == "adapted"
         for profile in model["profiles"]
@@ -183,7 +189,7 @@ def assemble(artifacts, output, root=ROOT):
     shutil.copytree(Path(root) / "site", output, dirs_exist_ok=True)
     if not (output / "assets" / "install-button.js").is_file():
         raise ValueError("Run npm run bundle before assembling the site")
-    shutil.copytree(Path(root) / "firmware", output / "yaml", ignore=shutil.ignore_patterns(".esphome", "secrets.yaml"))
+    shutil.copytree(Path(root) / "firmware", output / "yaml", ignore=shutil.ignore_patterns(".esphome", "secrets.yaml", "__pycache__", "*.pyc", ".gitignore"))
     # All example packages must remain usable after downloading/extracting.
     shutil.make_archive(str(output / "yaml-examples"), "zip", output / "yaml")
     version, commit, _ = identity

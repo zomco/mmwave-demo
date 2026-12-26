@@ -1,0 +1,34 @@
+# Model guide: ../docs/models/ld6003c.md
+substitutions:
+  device_name: mmwave-ld6003c
+  friendly_name: LD6003C Radar
+  project_name: zomco.mmwave_ld6003c
+  radar_baud_rate: "115200"
+packages:
+  base: !include common/esp32c3.yaml
+
+external_components:
+  - source: components
+    components: [hlk_radar]
+
+hlk_radar:
+  id: radar
+  uart_id: radar_uart
+  model: LD6003C
+
+sensor:
+  - platform: hlk_radar
+    activity:
+      name: Activity Code
+    amplitude:
+      name: Motion Amplitude
+
+binary_sensor:
+  - platform: hlk_radar
+    presence:
+      name: Presence
+      device_class: occupancy
+    stay:
+      name: Stationary Stay
+    fall:
+      name: Possible Fall

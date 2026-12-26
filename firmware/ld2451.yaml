@@ -1,0 +1,62 @@
+# Model guide: ../docs/models/ld2451.md
+substitutions:
+  device_name: mmwave-ld2451
+  friendly_name: LD2451 Radar
+  project_name: zomco.mmwave_ld2451
+  radar_baud_rate: "115200"
+packages:
+  base: !include common/esp32c3.yaml
+
+ld2451:
+  id: radar
+  uart_id: radar_uart
+
+sensor:
+  - platform: ld2451
+    target_count:
+      name: Target Count
+    target_1:
+      angle:
+        name: Target 1 Angle
+      distance:
+        name: Target 1 Distance
+      speed:
+        name: Target 1 Speed
+      snr:
+        name: Target 1 SNR
+    target_2:
+      angle:
+        name: Target 2 Angle
+      distance:
+        name: Target 2 Distance
+      speed:
+        name: Target 2 Speed
+      snr:
+        name: Target 2 SNR
+    target_3:
+      angle:
+        name: Target 3 Angle
+      distance:
+        name: Target 3 Distance
+      speed:
+        name: Target 3 Speed
+      snr:
+        name: Target 3 SNR
+    target_4:
+      angle:
+        name: Target 4 Angle
+      distance:
+        name: Target 4 Distance
+      speed:
+        name: Target 4 Speed
+      snr:
+        name: Target 4 SNR
+    target_5:
+      angle:
+        name: Target 5 Angle
+      distance:
+        name: Target 5 Distance
+      speed:
+        name: Target 5 Speed
+      snr:
+        name: Target 5 SNR

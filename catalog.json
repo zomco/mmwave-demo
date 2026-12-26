@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "esphome_version": "2026.11.3",
+  "esphome_version": "2026.12.2",
   "models": [
     {
       "id": "ld2450",
@@ -25,7 +25,25 @@
           "config": "firmware/ld2450-9600.yaml",
           "device_name": "mmwave-ld2450-9600",
           "baud_rate": 9600,
-          "project_name": "zomco.mmwave_ld2450"
+          "project_name": "zomco.mmwave_ld2450_9600"
+        },
+        {
+          "id": "ld2450-old",
+          "label": "256000 baud · 常用出厂配置",
+          "config": "firmware/ld2450-old.yaml",
+          "device_name": "ld2450-old-c3",
+          "baud_rate": 256000,
+          "project_name": "zomco.ld2450_old",
+          "legacy_wiring": true
+        },
+        {
+          "id": "ld2450-9600-old",
+          "label": "9600 baud · 雷达固件 2.14.25112412 重置后",
+          "config": "firmware/ld2450-9600-old.yaml",
+          "device_name": "ld2450-9600-old-c3",
+          "baud_rate": 9600,
+          "project_name": "zomco.ld2450_9600_old",
+          "legacy_wiring": true
         }
       ],
       "guide": "docs/models/ld2450.md",
@@ -77,7 +95,7 @@
       "description": "低功耗人体存在检测 · 距离 · 上报频率调节",
       "hardware_verified": false,
       "guide": "docs/models/ld2410s.md",
-      "uart_note": "固定 115200 baud；GPIO20 接模块 OT1（串口 TX），不是普通 OUT 存在信号。",
+      "uart_note": "固定 115200 baud；GPIO5 接模块 OT1（串口 TX），不是普通 OUT 存在信号。",
       "capability_note": "模块使用 3.3V，不能接 5V。官方组件启动后切换为最简输出模式；本固件不让 ESP32 进入深睡眠。",
       "wiring": {
         "power_pin": "3V3",
@@ -219,6 +237,615 @@
           "device_name": "mmwave-rd03d",
           "baud_rate": 256000,
           "project_name": "zomco.mmwave_rd03d"
+        }
+      ]
+    },
+    {
+      "id": "ld2411s",
+      "name": "HLK-LD2411S",
+      "status": "adapted",
+      "component": "hlk_radar",
+      "documentation": "https://github.com/zomco/mmwave-component/tree/main/docs/ld2411s",
+      "description": "24 GHz 运动与微动检测",
+      "hardware_verified": false,
+      "guide": "docs/models/ld2411s.md",
+      "uart_note": "256000 baud · 8N1。按默认基本信息模式上报。",
+      "capability_note": "区分无目标、运动、微动三种状态。距离单位为 cm，无目标时距离未知。",
+      "wiring": {
+        "power_pin": "5V",
+        "radar_power_pin": "VCC",
+        "radar_rx_pin": "UART_Rx",
+        "radar_tx_pin": "UART_Tx",
+        "note": "OUT 是预留引脚，使用 UART_Tx，确认 3.3V 串口电平并共地。"
+      },
+      "profiles": [
+        {
+          "id": "ld2411s",
+          "label": "256000 baud · 8N1",
+          "config": "firmware/ld2411s.yaml",
+          "device_name": "mmwave-ld2411s",
+          "baud_rate": 256000,
+          "project_name": "zomco.mmwave_ld2411s"
+        }
+      ]
+    },
+    {
+      "id": "ld2410db",
+      "name": "HLK-LD2410DB",
+      "status": "adapted",
+      "component": "hlk_radar",
+      "documentation": "https://github.com/zomco/mmwave-component/tree/main/docs/ld2410db",
+      "description": "HLK-LD2410D-B 人体存在与距离",
+      "hardware_verified": false,
+      "guide": "docs/models/ld2410db.md",
+      "uart_note": "115200 baud · 8N1。勿选择 LD2410/B/C 的 256000 固件。",
+      "capability_note": "支持出厂字符模式的 OFF、distance:数值，以及工程模式的 32 门能量帧。只输出存在状态和距离（cm），不改工作模式。",
+      "wiring": {
+        "power_pin": "5V",
+        "radar_power_pin": "VIN",
+        "radar_rx_pin": "RX",
+        "radar_tx_pin": "TX",
+        "note": "此接法仅适用于默认已贴 LDO 的 VIN 5V 版本。无 LDO 版本按手册供 3.3V；烧录口 3.3V 不接。"
+      },
+      "profiles": [
+        {
+          "id": "ld2410db",
+          "label": "115200 baud · 8N1",
+          "config": "firmware/ld2410db.yaml",
+          "device_name": "mmwave-ld2410db",
+          "baud_rate": 115200,
+          "project_name": "zomco.mmwave_ld2410db"
+        }
+      ]
+    },
+    {
+      "id": "ld2417",
+      "name": "HLK-LD2417",
+      "status": "adapted",
+      "component": "hlk_radar",
+      "documentation": "https://h.hlktech.com/Mobile/download/fdetail/384.html",
+      "description": "来车检测 · 目标数与首车信息",
+      "hardware_verified": false,
+      "guide": "docs/models/ld2417.md",
+      "uart_note": "115200 baud · 8N1。使用 TXC / RXC 通信口。",
+      "capability_note": "按上报顺序显示首车的方向（1 左、2 右）、Y 距离（cm）、速度（km/h）和高速标志。兼容每目标 8 字节和 V1.0.4 的 10 字节格式；只有后者有角度（度）。",
+      "wiring": {
+        "power_pin": "外接 5V",
+        "radar_power_pin": "VCC",
+        "radar_rx_pin": "RXC",
+        "radar_tx_pin": "TXC",
+        "note": "使用独立 5V、输出能力大于 300 mA 的电源，共地。低于 4.8V 可能无法启动。"
+      },
+      "profiles": [
+        {
+          "id": "ld2417",
+          "label": "115200 baud · 8N1",
+          "config": "firmware/ld2417.yaml",
+          "device_name": "mmwave-ld2417",
+          "baud_rate": 115200,
+          "project_name": "zomco.mmwave_ld2417"
+        }
+      ]
+    },
+    {
+      "id": "ld2451",
+      "name": "HLK-LD2451",
+      "status": "adapted",
+      "component": "ld2451",
+      "documentation": "https://esphome.io/components/sensor/ld2451/",
+      "description": "车辆检测 · 最多五个目标",
+      "hardware_verified": false,
+      "guide": "docs/models/ld2451.md",
+      "uart_note": "115200 baud · 8N1。使用模块默认串口输出。",
+      "capability_note": "使用官方 ld2451，输出目标总数及每个目标的角度、距离、速度和信噪比。速度为 km/h，靠近为负，远离为正。目标按上报顺序排列。",
+      "wiring": {
+        "power_pin": "5V",
+        "radar_power_pin": "VIN",
+        "radar_rx_pin": "RX",
+        "radar_tx_pin": "TX",
+        "note": "5V 电源供电能力需大于 200 mA，串口为 3.3V，必须共地。"
+      },
+      "profiles": [
+        {
+          "id": "ld2451",
+          "label": "115200 baud · 8N1",
+          "config": "firmware/ld2451.yaml",
+          "device_name": "mmwave-ld2451",
+          "baud_rate": 115200,
+          "project_name": "zomco.mmwave_ld2451"
+        }
+      ]
+    },
+    {
+      "id": "ld2452",
+      "name": "HLK-LD2452",
+      "status": "adapted",
+      "component": "hlk_radar",
+      "documentation": "https://github.com/zomco/mmwave-component/tree/main/docs/ld2452",
+      "description": "24 GHz 三目标运动追踪",
+      "hardware_verified": false,
+      "guide": "docs/models/ld2452.md",
+      "uart_note": "9600 baud · 8N1。检查模块输出为三目标追踪数据。",
+      "capability_note": "解析 AA FF 03 00 开头的三槽目标帧，显示有无目标、总数及各槽 X/Y（m）、有符号速度（cm/s）。全零槽清空读数。只接收追踪数据，不发送 LD2450 的配置指令。",
+      "wiring": {
+        "power_pin": "5V",
+        "radar_power_pin": "J1 5V",
+        "radar_rx_pin": "J1 RX",
+        "radar_tx_pin": "J1 TX",
+        "note": "仅适用 J1 5V 装配版本，先按说明书第 3 节核实电阻电容配置。3.3V 版本不能接 5V。不要接 J2 DEBUG。"
+      },
+      "profiles": [
+        {
+          "id": "ld2452",
+          "label": "9600 baud · 8N1",
+          "config": "firmware/ld2452.yaml",
+          "device_name": "mmwave-ld2452",
+          "baud_rate": 9600,
+          "project_name": "zomco.mmwave_ld2452"
+        }
+      ]
+    },
+    {
+      "id": "ld2453",
+      "name": "HLK-LD2453",
+      "status": "adapted",
+      "component": "hlk_radar",
+      "documentation": "https://github.com/zomco/mmwave-component/tree/main/docs/ld2453",
+      "description": "24 GHz 三目标运动追踪",
+      "hardware_verified": false,
+      "guide": "docs/models/ld2453.md",
+      "uart_note": "256000 baud · 8N1。检查模块输出为三目标追踪数据。",
+      "capability_note": "解析 AA FF 03 00 开头的三槽目标帧，显示有无目标、总数及各槽 X/Y（m）、有符号速度（cm/s）。全零槽清空读数。只接收追踪数据，不发送 LD2450 的配置指令。",
+      "wiring": {
+        "power_pin": "3V3",
+        "radar_power_pin": "J1 3.3V",
+        "radar_rx_pin": "J1 RX",
+        "radar_tx_pin": "J1 TX",
+        "note": "只接 J1 3.3V，电源能力大于 200 mA。不要接 J2 烧录口。"
+      },
+      "profiles": [
+        {
+          "id": "ld2453",
+          "label": "256000 baud · 8N1",
+          "config": "firmware/ld2453.yaml",
+          "device_name": "mmwave-ld2453",
+          "baud_rate": 256000,
+          "project_name": "zomco.mmwave_ld2453"
+        }
+      ]
+    },
+    {
+      "id": "ld2454",
+      "name": "HLK-LD2454",
+      "status": "adapted",
+      "component": "hlk_radar",
+      "documentation": "https://h.hlktech.com/Mobile/download/fdetail/415.html",
+      "description": "24 GHz 三目标运动追踪",
+      "hardware_verified": false,
+      "guide": "docs/models/ld2454.md",
+      "uart_note": "256000 baud · 8N1。检查模块输出为三目标追踪数据。",
+      "capability_note": "解析 AA FF 03 00 开头的三槽目标帧，显示有无目标、总数及各槽 X/Y（m）、有符号速度（cm/s）。全零槽清空读数。只接收追踪数据，不发送 LD2450 的配置指令。",
+      "wiring": {
+        "power_pin": "5V",
+        "radar_power_pin": "J1 5V",
+        "radar_rx_pin": "J1 R",
+        "radar_tx_pin": "J1 T",
+        "note": "按说明书 J1 的 5V 输入接线，供电能力大于 200 mA。J2 另有 3V3，协议文档提到 3.3V，请先核对板本与丝印，不能混接。"
+      },
+      "profiles": [
+        {
+          "id": "ld2454",
+          "label": "256000 baud · 8N1",
+          "config": "firmware/ld2454.yaml",
+          "device_name": "mmwave-ld2454",
+          "baud_rate": 256000,
+          "project_name": "zomco.mmwave_ld2454"
+        }
+      ]
+    },
+    {
+      "id": "ld6001",
+      "name": "HLK-LD6001",
+      "status": "adapted",
+      "component": "hlk_radar",
+      "documentation": "https://h.hlktech.com/Mobile/download/fdetail/210.html",
+      "description": "空调雷达 · 主动查询目标",
+      "hardware_verified": false,
+      "guide": "docs/models/ld6001.md",
+      "uart_note": "9600 baud · 8E1。偶校验；需要双向串口，不能只接 TX。",
+      "capability_note": "每秒以普通灵敏度查询一次 0x62。输出故障标志、目标总数（最多十个）以及首个目标的距离（cm）和 X/Y（m）。故障时不要使用检测结果。",
+      "wiring": {
+        "power_pin": "5V",
+        "radar_power_pin": "VCC",
+        "radar_rx_pin": "经转换 → RX",
+        "radar_tx_pin": "经转换 ← TX",
+        "note": "必须使用适合 UART 的 3.3V ↔ 5V 电平转换器，5V TTL 不可直连 ESP32-C3。两侧共地。"
+      },
+      "profiles": [
+        {
+          "id": "ld6001",
+          "label": "9600 baud · 8E1",
+          "config": "firmware/ld6001.yaml",
+          "device_name": "mmwave-ld6001",
+          "baud_rate": 9600,
+          "project_name": "zomco.mmwave_ld6001"
+        }
+      ]
+    },
+    {
+      "id": "ld6001a",
+      "name": "HLK-LD6001A",
+      "status": "adapted",
+      "component": "hlk_radar",
+      "documentation": "https://h.hlktech.com/Mobile/download/fdetail/300.html",
+      "description": "人体轨迹雷达 · 简易协议人数",
+      "hardware_verified": false,
+      "guide": "docs/models/ld6001a.md",
+      "uart_note": "115200 baud · 8N1。按说明书 V1.2，选择 AT+DEBUG=0 简易模式。",
+      "capability_note": "解析 0x04 人数统计包，输出人数和存在状态。详细协议或调试模式不适用。旧版 921600 模块需先用原厂工具调至 115200。",
+      "wiring": {
+        "power_pin": "外接 3.3V",
+        "radar_power_pin": "3V3",
+        "radar_rx_pin": "RX",
+        "radar_tx_pin": "TX",
+        "note": "请使用独立稳压电源，输出能力至少 1 A，雷达与主控共地。"
+      },
+      "profiles": [
+        {
+          "id": "ld6001a",
+          "label": "115200 baud · 8N1",
+          "config": "firmware/ld6001a.yaml",
+          "device_name": "mmwave-ld6001a",
+          "baud_rate": 115200,
+          "project_name": "zomco.mmwave_ld6001a"
+        }
+      ]
+    },
+    {
+      "id": "ld6001b",
+      "name": "HLK-LD6001B",
+      "status": "adapted",
+      "component": "hlk_radar",
+      "documentation": "https://h.hlktech.com/Mobile/download/fdetail/302.html",
+      "description": "多目标状态检测 · 人数和三维坐标",
+      "hardware_verified": false,
+      "guide": "docs/models/ld6001b.md",
+      "uart_note": "115200 baud · 8N1。选择 AT+DEBUG=0 正常协议模式。",
+      "capability_note": "读取 0x01 监测包，输出总人数及前三个目标的 X/Y/Z（m）；坐标以 127 为零点。心跳包中的算法参数不会被误当成人数。",
+      "wiring": {
+        "power_pin": "外接 3.3V",
+        "radar_power_pin": "3V3",
+        "radar_rx_pin": "RX",
+        "radar_tx_pin": "TX",
+        "note": "请使用独立稳压电源，输出能力至少 1 A，雷达与主控共地。"
+      },
+      "profiles": [
+        {
+          "id": "ld6001b",
+          "label": "115200 baud · 8N1",
+          "config": "firmware/ld6001b.yaml",
+          "device_name": "mmwave-ld6001b",
+          "baud_rate": 115200,
+          "project_name": "zomco.mmwave_ld6001b"
+        }
+      ]
+    },
+    {
+      "id": "ld6001c",
+      "name": "HLK-LD6001C",
+      "status": "adapted",
+      "component": "hlk_radar",
+      "documentation": "https://h.hlktech.com/Mobile/download/fdetail/301.html",
+      "description": "绊线计数 · 进门与出门",
+      "hardware_verified": false,
+      "guide": "docs/models/ld6001c.md",
+      "uart_note": "115200 baud · 8N1。使用人流统计数据输出。",
+      "capability_note": "读取 0x03 数据包中的两个小端计数，分别显示模块上报的进门和出门次数。安装方向决定进出含义，计数差不直接代表室内人数。",
+      "wiring": {
+        "power_pin": "外接 3.3V",
+        "radar_power_pin": "3V3",
+        "radar_rx_pin": "RX",
+        "radar_tx_pin": "TX",
+        "note": "请使用独立稳压电源，输出能力至少 1 A，雷达与主控共地。"
+      },
+      "profiles": [
+        {
+          "id": "ld6001c",
+          "label": "115200 baud · 8N1",
+          "config": "firmware/ld6001c.yaml",
+          "device_name": "mmwave-ld6001c",
+          "baud_rate": 115200,
+          "project_name": "zomco.mmwave_ld6001c"
+        }
+      ]
+    },
+    {
+      "id": "ld6002",
+      "name": "HLK-LD6002",
+      "status": "adapted",
+      "component": "hlk_radar",
+      "documentation": "https://h.hlktech.com/Mobile/download/fdetail/260.html",
+      "description": "呼吸心率雷达 · 存在和测距",
+      "hardware_verified": false,
+      "guide": "docs/models/ld6002.md",
+      "uart_note": "115200 baud · 8N1。使用 UART0，不接 TX2。",
+      "capability_note": "读取 TinyFrame 0x0F09 存在状态、0x0A14 呼吸率、0x0A15 心率和 0x0A16 距离（cm）。各项独立更新，距离标志为 0 时不显示距离。",
+      "wiring": {
+        "power_pin": "外接 3.3V",
+        "radar_power_pin": "3V3 (Pin 1)",
+        "radar_rx_pin": "RX0",
+        "radar_tx_pin": "TX0",
+        "note": "独立 3.3V 稳压供电，输出能力大于 1 A，必须共地。裸模块上电前 P19 / BOOT1 接低，BOOT0 保持高电平，从 Flash 启动。"
+      },
+      "profiles": [
+        {
+          "id": "ld6002",
+          "label": "115200 baud · 8N1",
+          "config": "firmware/ld6002.yaml",
+          "device_name": "mmwave-ld6002",
+          "baud_rate": 115200,
+          "project_name": "zomco.mmwave_ld6002"
+        }
+      ]
+    },
+    {
+      "id": "ld6002b",
+      "name": "HLK-LD6002B",
+      "status": "adapted",
+      "component": "ld6002b",
+      "documentation": "https://esphome.io/components/sensor/ld6002b/",
+      "description": "3D 人体存在 · 目标与区域",
+      "hardware_verified": false,
+      "guide": "docs/models/ld6002b.md",
+      "uart_note": "115200 baud · 8N1。使用 UART0，不接 TX2 电平输出。",
+      "capability_note": "使用 ESPHome 官方 ld6002b，显示存在、目标数、三组 XYZ 坐标（m）、多普勒索引、聚类 ID 和四个检测区的存在状态。区域需按现场配置；未接唤醒线时使用正常工作模式。",
+      "wiring": {
+        "power_pin": "外接 3.3V",
+        "radar_power_pin": "3V3 (Pin 1)",
+        "radar_rx_pin": "RX0",
+        "radar_tx_pin": "TX0",
+        "note": "独立 3.3V 稳压供电，输出能力大于 1 A，必须共地。裸模块上电前 P19 / BOOT1 接低，BOOT0 保持高电平，从 Flash 启动。"
+      },
+      "profiles": [
+        {
+          "id": "ld6002b",
+          "label": "115200 baud · 8N1",
+          "config": "firmware/ld6002b.yaml",
+          "device_name": "mmwave-ld6002b",
+          "baud_rate": 115200,
+          "project_name": "zomco.mmwave_ld6002b"
+        }
+      ]
+    },
+    {
+      "id": "ld6002h",
+      "name": "HLK-LD6002H",
+      "status": "adapted",
+      "component": "hlk_radar",
+      "documentation": "https://h.hlktech.com/Mobile/download/fdetail/313.html",
+      "description": "生命体征 · 呼吸、心率与体动",
+      "hardware_verified": false,
+      "guide": "docs/models/ld6002h.md",
+      "uart_note": "115200 baud · 8N1。使用含距离和体动的完整协议，不适用旧的分隔符短报文。",
+      "capability_note": "读取 AA55 报文，输出存在、呼吸率、心率、体动标志、相对幅度和距离区间上界（cm）。例如档位 6 表示 75–90 cm，并非精确距离。默认约 2 秒更新一次。",
+      "wiring": {
+        "power_pin": "外接 5V",
+        "radar_power_pin": "5V",
+        "radar_rx_pin": "RX",
+        "radar_tx_pin": "TX",
+        "note": "独立稳定 5V 电源，纹波不超过 100 mV。共地，接入主控前确认 UART 为 3.3V 电平。"
+      },
+      "profiles": [
+        {
+          "id": "ld6002h",
+          "label": "115200 baud · 8N1",
+          "config": "firmware/ld6002h.yaml",
+          "device_name": "mmwave-ld6002h",
+          "baud_rate": 115200,
+          "project_name": "zomco.mmwave_ld6002h"
+        }
+      ]
+    },
+    {
+      "id": "ld6002k",
+      "name": "HLK-LD6002K",
+      "status": "adapted",
+      "component": "hlk_radar",
+      "documentation": "https://h.hlktech.com/Mobile/download/fdetail/377.html",
+      "description": "生命体征 · 呼吸、心率与体动",
+      "hardware_verified": false,
+      "guide": "docs/models/ld6002k.md",
+      "uart_note": "115200 baud · 8N1。使用含距离和体动的完整协议，不适用旧的分隔符短报文。",
+      "capability_note": "读取 AA55 报文，输出存在、呼吸率、心率、体动标志、相对幅度和距离区间上界（cm）。例如档位 6 表示 75–90 cm，并非精确距离。默认约 2 秒更新一次。",
+      "wiring": {
+        "power_pin": "外接 5V",
+        "radar_power_pin": "5V",
+        "radar_rx_pin": "RX",
+        "radar_tx_pin": "TX",
+        "note": "独立稳定 5V 电源，纹波不超过 100 mV。共地，接入主控前确认 UART 为 3.3V 电平。"
+      },
+      "profiles": [
+        {
+          "id": "ld6002k",
+          "label": "115200 baud · 8N1",
+          "config": "firmware/ld6002k.yaml",
+          "device_name": "mmwave-ld6002k",
+          "baud_rate": 115200,
+          "project_name": "zomco.mmwave_ld6002k"
+        }
+      ]
+    },
+    {
+      "id": "ld6003",
+      "name": "HLK-LD6003",
+      "status": "adapted",
+      "component": "hlk_radar",
+      "documentation": "https://h.hlktech.com/Mobile/download/fdetail/404.html",
+      "description": "体征监测 · 人体活动与距离",
+      "hardware_verified": false,
+      "guide": "docs/models/ld6003.md",
+      "uart_note": "115200 baud · 8N1。按模块离线上报间隔等待首帧，建议开启无人上报。",
+      "capability_note": "解析 0x30 周期上报，显示心率、呼吸率、最近目标距离（cm）、存在及活动码（0 无人、1 静息、2 安静、3 动作、4 持续动作）。弱信号状态也计为存在。",
+      "wiring": {
+        "power_pin": "外接 3.3V",
+        "radar_power_pin": "3.3V (Pin 13)",
+        "radar_rx_pin": "RX0",
+        "radar_tx_pin": "TX0",
+        "note": "独立 3.3V 稳压供电，输出能力大于 1 A，必须共地。裸模块上电前 P19 / BOOT1 接低，BOOT0 保持高电平，从 Flash 启动。"
+      },
+      "profiles": [
+        {
+          "id": "ld6003",
+          "label": "115200 baud · 8N1",
+          "config": "firmware/ld6003.yaml",
+          "device_name": "mmwave-ld6003",
+          "baud_rate": 115200,
+          "project_name": "zomco.mmwave_ld6003"
+        }
+      ]
+    },
+    {
+      "id": "ld6003b",
+      "name": "HLK-LD6003B",
+      "status": "adapted",
+      "component": "hlk_radar",
+      "documentation": "https://h.hlktech.com/Mobile/download/fdetail/303.html",
+      "description": "3D 人体存在监测",
+      "hardware_verified": false,
+      "guide": "docs/models/ld6003b.md",
+      "uart_note": "115200 baud · 8N1。使用 UART0。未收到报告时发送开启目标显示指令。",
+      "capability_note": "接收 0x0A04 目标数据，显示存在、总数和前 3 个目标的 X/Y/Z（m）。按帧内顺序显示，序号不是固定人员身份。点云包不计入目标数。",
+      "wiring": {
+        "power_pin": "外接 3.3V",
+        "radar_power_pin": "3.3V (Pin 13)",
+        "radar_rx_pin": "RX0",
+        "radar_tx_pin": "TX0",
+        "note": "独立 3.3V 稳压供电，输出能力大于 1 A，必须共地。裸模块上电前 P19 / BOOT1 接低，BOOT0 保持高电平，从 Flash 启动。"
+      },
+      "profiles": [
+        {
+          "id": "ld6003b",
+          "label": "115200 baud · 8N1",
+          "config": "firmware/ld6003b.yaml",
+          "device_name": "mmwave-ld6003b",
+          "baud_rate": 115200,
+          "project_name": "zomco.mmwave_ld6003b"
+        }
+      ]
+    },
+    {
+      "id": "ld6003d",
+      "name": "HLK-LD6003D",
+      "status": "adapted",
+      "component": "hlk_radar",
+      "documentation": "https://h.hlktech.com/Mobile/download/fdetail/393.html",
+      "description": "2D 人体存在监测",
+      "hardware_verified": false,
+      "guide": "docs/models/ld6003d.md",
+      "uart_note": "115200 baud · 8N1。使用 UART0。未收到报告时发送开启目标显示指令。",
+      "capability_note": "接收 0x0A04 目标数据，显示存在、总数和前 3 个目标的 X/Y（m）。按帧内顺序显示，序号不是固定人员身份。点云包不计入目标数。",
+      "wiring": {
+        "power_pin": "外接 3.3V",
+        "radar_power_pin": "3.3V (Pin 13)",
+        "radar_rx_pin": "RX0",
+        "radar_tx_pin": "TX0",
+        "note": "独立 3.3V 稳压供电，输出能力大于 1 A，必须共地。裸模块上电前 P19 / BOOT1 接低，BOOT0 保持高电平，从 Flash 启动。"
+      },
+      "profiles": [
+        {
+          "id": "ld6003d",
+          "label": "115200 baud · 8N1",
+          "config": "firmware/ld6003d.yaml",
+          "device_name": "mmwave-ld6003d",
+          "baud_rate": 115200,
+          "project_name": "zomco.mmwave_ld6003d"
+        }
+      ]
+    },
+    {
+      "id": "ld6003f",
+      "name": "HLK-LD6003F",
+      "status": "adapted",
+      "component": "hlk_radar",
+      "documentation": "https://h.hlktech.com/Mobile/download/fdetail/394.html",
+      "description": "室外人员轨迹追踪",
+      "hardware_verified": false,
+      "guide": "docs/models/ld6003f.md",
+      "uart_note": "1382400 baud · 8N1。使用 UART0。未收到报告时发送开启目标显示指令。",
+      "capability_note": "接收 0x0A04 目标数据，显示存在、总数和前 4 个目标的 X/Y/Z（m）。按帧内顺序显示，序号不是固定人员身份。点云包不计入目标数。",
+      "wiring": {
+        "power_pin": "外接 3.3V",
+        "radar_power_pin": "3.3V (Pin 13)",
+        "radar_rx_pin": "RX0",
+        "radar_tx_pin": "TX0",
+        "note": "独立 3.3V 稳压供电，输出能力大于 1 A，必须共地。裸模块上电前 P19 / BOOT1 接低，BOOT0 保持高电平，从 Flash 启动。"
+      },
+      "profiles": [
+        {
+          "id": "ld6003f",
+          "label": "1382400 baud · 8N1",
+          "config": "firmware/ld6003f.yaml",
+          "device_name": "mmwave-ld6003f",
+          "baud_rate": 1382400,
+          "project_name": "zomco.mmwave_ld6003f"
+        }
+      ]
+    },
+    {
+      "id": "ld6003c",
+      "name": "HLK-LD6003C",
+      "status": "adapted",
+      "component": "hlk_radar",
+      "documentation": "https://h.hlktech.com/Mobile/download/fdetail/399.html",
+      "description": "跌倒监测 · 存在与驻留",
+      "hardware_verified": false,
+      "guide": "docs/models/ld6003c.md",
+      "uart_note": "115200 baud · 8N1。按模块离线上报间隔等待首帧，建议开启无人上报。",
+      "capability_note": "按 V1.02 的 0xA0 周期帧读取存在、活动码（0 无、1 静止、2 活跃）、体动幅度、静止驻留和疑似跌倒标志。先按手册设置安装方式与高度，疑似跌倒是模块判定，不能作为唯一报警依据。",
+      "wiring": {
+        "power_pin": "外接 3.3V",
+        "radar_power_pin": "3.3V (Pin 13)",
+        "radar_rx_pin": "RX0",
+        "radar_tx_pin": "TX0",
+        "note": "独立 3.3V 稳压供电，输出能力大于 1 A，必须共地。裸模块上电前 P19 / BOOT1 接低，BOOT0 保持高电平，从 Flash 启动。"
+      },
+      "profiles": [
+        {
+          "id": "ld6003c",
+          "label": "115200 baud · 8N1",
+          "config": "firmware/ld6003c.yaml",
+          "device_name": "mmwave-ld6003c",
+          "baud_rate": 115200,
+          "project_name": "zomco.mmwave_ld6003c"
+        }
+      ]
+    },
+    {
+      "id": "ld6003g",
+      "name": "HLK-LD6003G",
+      "status": "adapted",
+      "component": "hlk_radar",
+      "documentation": "https://h.hlktech.com/Mobile/download/fdetail/391.html",
+      "description": "手势识别 · 六种方向",
+      "hardware_verified": false,
+      "guide": "docs/models/ld6003g.md",
+      "uart_note": "1382400 baud · 8N1。使用高速 UART0，保持串口连接线短。",
+      "capability_note": "按 0x1000 手势事件更新 Gesture Code：0 上、1 下、2 左、3 右、4 向里、5 向外。连续相同手势也会上报；无新事件 15 秒后读数未知。",
+      "wiring": {
+        "power_pin": "外接 3.3V",
+        "radar_power_pin": "3.3V (Pin 13)",
+        "radar_rx_pin": "RX0",
+        "radar_tx_pin": "TX0",
+        "note": "独立 3.3V 稳压供电，输出能力大于 1 A，必须共地。裸模块上电前 P19 / BOOT1 接低，BOOT0 保持高电平，从 Flash 启动。"
+      },
+      "profiles": [
+        {
+          "id": "ld6003g",
+          "label": "1382400 baud · 8N1",
+          "config": "firmware/ld6003g.yaml",
+          "device_name": "mmwave-ld6003g",
+          "baud_rate": 1382400,
+          "project_name": "zomco.mmwave_ld6003g"
         }
       ]
     }

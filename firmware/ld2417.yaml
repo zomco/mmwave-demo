@@ -1,0 +1,40 @@
+# Model guide: ../docs/models/ld2417.md
+substitutions:
+  device_name: mmwave-ld2417
+  friendly_name: LD2417 Radar
+  project_name: zomco.mmwave_ld2417
+  radar_baud_rate: "115200"
+packages:
+  base: !include common/esp32c3.yaml
+
+external_components:
+  - source: components
+    components: [hlk_radar]
+
+hlk_radar:
+  id: radar
+  uart_id: radar_uart
+  model: LD2417
+
+sensor:
+  - platform: hlk_radar
+    count:
+      name: Target Count
+    distance:
+      name: Distance
+    speed1:
+      name: Target 1 Speed
+      unit_of_measurement: km/h
+      accuracy_decimals: 2
+    direction:
+      name: Side Code
+    angle:
+      name: Angle
+
+binary_sensor:
+  - platform: hlk_radar
+    presence:
+      name: Presence
+      device_class: occupancy
+    fast:
+      name: High Speed

@@ -38,7 +38,10 @@ async function showProfile() {
   $("radar-tx-pin").textContent = profile.radar_tx_pin || model.wiring.radar_tx_pin;
   $("wiring-note").textContent = model.wiring.note;
   $("capability-note").textContent = model.capability_note;
-  $("uart-info").textContent = `TX GPIO21 / RX GPIO20 · ${profile.baud_rate}`;
+  const [tx, rx] = profile.legacy_wiring ? [21, 20] : [4, 5];
+  $("esp-tx").textContent = `GPIO${tx} · TX`;
+  $("esp-rx").textContent = `GPIO${rx} · RX`;
+  $("uart-info").textContent = `TX GPIO${tx} / RX GPIO${rx} · ${profile.baud_rate}`;
   $("verification").textContent = model.hardware_verified ? "编译通过 · 实机已验证" : "编译通过 · 实机待验证";
   status("正在检查烧录清单…");
   try {
@@ -71,7 +74,7 @@ async function showProfile() {
     button.type = "button";
     button.slot = "activate";
     button.className = "install-button";
-    button.textContent = "连接设备并安装  →";
+    button.textContent = profile.legacy_wiring ? "连接设备并安装旧接线固件 →" : "连接设备并安装  →";
     installer.append(button);
     $("installer").append(installer);
     status("固件已就绪。点击连接后，由你选择 USB 串口与安装操作。");
@@ -83,7 +86,10 @@ async function showProfile() {
 
 function showModel() {
   const model = data.models.find((m) => m.id === $("model").value);
-  $("profile").replaceChildren(...model.profiles.map((p) => option(p.id, p.label)));
+  $("profile").replaceChildren(...model.profiles.map((p) => {
+    const pins = p.legacy_wiring ? "旧接线 GPIO21/20" : "GPIO4/5";
+    return option(p.id, `${pins} · ${p.label}`);
+  }));
   $("profile").disabled = false;
   return showProfile();
 }

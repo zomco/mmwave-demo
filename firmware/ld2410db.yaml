@@ -1,0 +1,28 @@
+# Model guide: ../docs/models/ld2410db.md
+substitutions:
+  device_name: mmwave-ld2410db
+  friendly_name: LD2410DB Radar
+  project_name: zomco.mmwave_ld2410db
+  radar_baud_rate: "115200"
+packages:
+  base: !include common/esp32c3.yaml
+
+external_components:
+  - source: components
+    components: [hlk_radar]
+
+hlk_radar:
+  id: radar
+  uart_id: radar_uart
+  model: LD2410DB
+
+sensor:
+  - platform: hlk_radar
+    distance:
+      name: Distance
+
+binary_sensor:
+  - platform: hlk_radar
+    presence:
+      name: Presence
+      device_class: occupancy

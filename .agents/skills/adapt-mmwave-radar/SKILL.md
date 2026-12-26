@@ -12,7 +12,7 @@ description: 为 mmwave-demo 仓库适配新的毫米波雷达型号，优先复
 ## 固定硬件与配网约束
 
 - ESP32-C3 SuperMini，4 MB flash，原生 USB，`esp32-c3-devkitm-1`、`variant: ESP32C3`、ESP-IDF。
-- GPIO21 是 ESP32 TX，接雷达 RX；GPIO20 是 ESP32 RX，接雷达 TX。按新雷达手册核对电源、电平和共地，不能沿用 LD2450 的电源规格假设。
+- GPIO4 是 ESP32 TX，接雷达 RX；GPIO5 是 ESP32 RX，接雷达 TX。仅 LD2450 两个 legacy_wiring 配置保留 GPIO21/20，其他所有型号（包括 LD2420-legacy）必须使用默认接线。按新雷达手册核对电源、电平和共地，不能沿用 LD2450 的电源规格假设。
 - 雷达使用硬件 UART，按手册设置波特率、校验与停止位。
 - logger 使用 `USB_SERIAL_JTAG`、115200 baud；Improv Serial 共用 USB，不能将 logger 改成 UART0 或设 `baud_rate: 0`。
 - 公共 YAML 不含个人凭据；启用 `improv_serial`，Wi-Fi 和 API `reboot_timeout: 0s`，没有 HA 也可工作。沿用仓库的 OTA 约定。
@@ -26,7 +26,7 @@ description: 为 mmwave-demo 仓库适配新的毫米波雷达型号，优先复
 
 若固定版本尚不支持，应明确说明，并选择有依据的版本升级或暂列计划；版本升级要重编译全部已有型号。
 
-仅当官方没有实现时，阅读 `https://developers.esphome.io/architecture/components/`、ESPHome Python codegen/validation 文档及 UART component 开发规范，再实现 `components/<domain>/`：
+仅当官方没有实现时，阅读 `https://developers.esphome.io/architecture/components/`、ESPHome Python codegen/validation 文档及 UART component 开发规范，再实现 `firmware/components/<domain>/`：
 
 - 使用厂商公布的协议：帧头、长度、校验、端序、单位、命令响应、超时和固件差异必须有来源。
 - Python `CONFIG_SCHEMA`、`to_code`、依赖、UARTDevice 注册，以及 C++ 的 Component/PollingComponent + UARTDevice 生命周期符合官方规范。
@@ -41,7 +41,7 @@ description: 为 mmwave-demo 仓库适配新的毫米波雷达型号，优先复
 3. 使用固定 `requirements.txt` 安装环境，运行每个新增配置的 ESPHome `config` 与真正的 `compile`。仅校验 YAML 或生成 C++ 不算编译通过。
 4. 执行 `python scripts/release.py collect --profile <id> --version <实际编译版本> --commit <完整提交ID>`，检查真实镜像。当前 ESPHome 使用原生 ESP-IDF build 目录，脚本通过 storage JSON 定位；不要假定 `.pioenvs` 路径。
 5. 运行全部发布单元测试、`npm run test:unit`、`npm run bundle`、站点组装与 `npm test`。改进浏览器测试以遍历当前清单，不能漏测新增型号。站点必须在 GitHub 项目子路径可用，manifest 相对路径指向同源完整 factory 镜像、ESP32-C3、offset 0。
-6. 新外部组件需随 YAML 下载/Release 包一起提供，并测试下载包独立解压后能找到组件；现有打包脚本只复制 `firmware/`，必须相应扩展，不能漏掉 `components/`。
+6. 新外部组件需随 YAML 下载/Release 包一起提供，并测试下载包独立解压后能找到组件；把源码放在 firmware/components/ 以便随包发布；运行 scripts/check_config.py --examples <解压路径>，并更新 tests/protocol_test.cpp。
 7. 型号接线、功能、限制与文档来源放在 `docs/models/<型号>.md`，开发流程放在 `docs/development.md`，验证证据放在 `docs/verification.md`。README 仅保留项目介绍、通用使用说明和三张状态表；“已适配”表必须链接型号独立文档。运行 `python scripts/readme_tables.py` 和 `--check`。页面的接线、波特率和能力提示必须随型号/profile 切换，并验证低电压模块及特殊 TX 引脚没有沿用其他型号的参数。
 8. 示例 ZIP 必须保留 `common/` 及间接 include。从已组装站点下载 ZIP、独立解压并校验全部入口 YAML；禁止让单文件下载造成共享文件丢失而无提示。
 

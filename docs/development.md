@@ -4,7 +4,9 @@
 
 ## 本地开发与测试
 
-使用 Python 3.12 与 Node.js 22。ESPHome 固定为 `2026.11.3`，ESP Web Tools 固定为 `10.5.2`。首次编译需要联网下载 ESP-IDF 与工具链，所需磁盘空间较大。
+使用 Python 3.12 与 Node.js 22。ESPHome 固定为 `2026.12.2`，ESP Web Tools 固定为 `10.5.2`。首次编译需要联网下载 ESP-IDF 与工具链，所需磁盘空间较大。
+
+本批升级至 2026.12.2 以使用 [官方 LD2451](https://esphome.io/components/sensor/ld2451/)；[LD6002B](https://esphome.io/components/sensor/ld6002b/) 也直接使用官方组件。默认 GPIO4 TX、GPIO5 RX，仅 LD2450 的两个 old 配置允许覆盖为 21/20。LD2420 legacy 仅切换雷达协议版本。
 
 2026-12-12 从 2026.11.2 升级到 2026.11.3，是为了采用官方 [2026-12-11 构建工具安全修复](https://esphome.io/blog/2026/12/11/critical-security-update-in-esphome-2026-11-3/)。该修复针对构建侧依赖，官方说明设备固件不受此漏洞影响；升级后仍对全部雷达配置重新编译。
 
@@ -22,7 +24,7 @@ python -m unittest discover -s tests -v
 npm run test:unit
 
 python scripts/check_config.py
-python scripts/build_all.py --version 1.1.0
+python scripts/build_all.py --version 1.2.0
 ```
 
 完整镜像通过 ESPHome 实际编译生成，不将占位 `.bin` 提交到仓库。使用**与编译时 `firmware_version` 相同**的版本号收集产物：
@@ -30,7 +32,7 @@ python scripts/build_all.py --version 1.1.0
 ```sh
 # build_all.py 已编译清单中的全部配置并收集到 artifacts/。
 # 单独收集某一配置时：
-python scripts/release.py collect --profile ld2450 --version 1.1.0 --commit <完整Git提交ID>
+python scripts/release.py collect --profile ld2450 --version 1.2.0 --commit <完整Git提交ID>
 npm run bundle
 python scripts/release.py site
 npx playwright install chromium
@@ -46,7 +48,7 @@ node scripts/serve.mjs
 
 `catalog.json` 的 `guide` 必须指向存在的 `docs/models/*.md`。`wiring` 描述电源与雷达引脚，profile 可用 `radar_tx_pin` 覆盖输出脚。页面使用这些元数据，不能在 HTML 中写死某个雷达的接线。型号文档应包含实体范围、UART/电源约束、校准方式和已知限制。
 
-所有 YAML 下载依赖通过 `yaml-examples.zip` 保留目录结构。新增外部组件时也需扩展打包并验证其路径。测试包含断开的文档路径、嵌套 include、排除凭据、型号切换、电源/引脚变化、完整镜像哈希与桌面/手机布局。
+所有 YAML 下载依赖通过 `yaml-examples.zip` 保留目录结构。外部组件放在 `firmware/components/`，与入口和 common 一起打包，排除 Python 缓存和凭据。CI 解压后用 `python scripts/check_config.py --examples <目录>` 校验每个入口。测试包含断开的文档路径、嵌套 include、排除凭据、型号切换、电源/引脚变化、完整镜像哈希与桌面/手机布局。
 
 ## 自动编译、发布与部署
 
@@ -62,8 +64,8 @@ node scripts/serve.mjs
 发布稳定版时，确认变更已经提交到仓库后：
 
 ```sh
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.2.0
+git push origin v1.2.0
 ```
 
 标签版本不覆盖同名 Release；发布修复时使用新标签。Pages 只展示最近一次成功发布的版本，main 的新提交不会把页面切换到开发版；旧版本固件保留在 Releases。任意编译、验证或浏览器测试失败都不会更新 Pages。
@@ -82,7 +84,7 @@ git push origin v1.1.0
 
 技能源码随仓库版本管理，也可将整个 `.agents/skills/adapt-mmwave-radar` 目录复制到 `~/.codex/skills/` 后使用。修改仓库技能后同步安装副本。
 
-优先复用 ESPHome 官方组件。官方未支持时，先获取厂商协议与电气规格，再按 [ESPHome 开发规范](https://developers.esphome.io/architecture/components/) 在 `components/<组件名>/` 实现 external component；不得把协议猜测或尚未编译的型号标为完成。
+优先复用 ESPHome 官方组件。官方未支持时，先获取厂商协议与电气规格，再按 [ESPHome 开发规范](https://developers.esphome.io/architecture/components/) 在 `firmware/components/<组件名>/` 实现 external component；不得把协议猜测或尚未编译的型号标为完成。
 
 `catalog.json` 是编译矩阵、网站发布目录和 README 状态表的数据源。新型号在同一清单登记后自动加入 CI，不需要为它手工增加编译 job。更新表格：
 

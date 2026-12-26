@@ -1,0 +1,28 @@
+# Model guide: ../docs/models/ld6001a.md
+substitutions:
+  device_name: mmwave-ld6001a
+  friendly_name: LD6001A Radar
+  project_name: zomco.mmwave_ld6001a
+  radar_baud_rate: "115200"
+packages:
+  base: !include common/esp32c3.yaml
+
+external_components:
+  - source: components
+    components: [hlk_radar]
+
+hlk_radar:
+  id: radar
+  uart_id: radar_uart
+  model: LD6001A
+
+sensor:
+  - platform: hlk_radar
+    count:
+      name: Target Count
+
+binary_sensor:
+  - platform: hlk_radar
+    presence:
+      name: Presence
+      device_class: occupancy

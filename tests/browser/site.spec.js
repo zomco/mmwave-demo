@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { createHash } from "node:crypto";
 
 test("loads real release assets under a GitHub Pages project path", async ({ page, request }) => {
+  test.setTimeout(90000);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("./");
@@ -24,6 +25,10 @@ test("loads real release assets under a GitHub Pages project path", async ({ pag
       expect(binary[0]).toBe(0xE9);
       expect(binary.readUInt16LE(12)).toBe(5);
       expect(createHash("sha256").update(binary).digest("hex")).toBe(profile.sha256);
+      const old = ["ld2450-old", "ld2450-9600-old"].includes(profile.id);
+      await expect(page.locator("#esp-tx")).toHaveText(old ? "GPIO21 · TX" : "GPIO4 · TX");
+      await expect(page.locator("#esp-rx")).toHaveText(old ? "GPIO20 · RX" : "GPIO5 · RX");
+      await expect(page.locator("#radar-rx-pin")).toHaveText(model.wiring.radar_rx_pin);
       await expect(page.locator("#radar-tx-pin")).toHaveText(profile.radar_tx_pin || model.wiring.radar_tx_pin);
       await expect(page.locator("#yaml-note")).toBeVisible();
       expect((await request.get(await page.locator("#download-yaml").getAttribute("href"))).ok()).toBeTruthy();
