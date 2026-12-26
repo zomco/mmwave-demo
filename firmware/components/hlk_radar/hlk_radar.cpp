@@ -11,7 +11,7 @@ namespace esphome::hlk_radar {
 static const char *const TAG = "hlk_radar";
 
 void Radar::dump_config() {
-  ESP_LOGCONFIG(TAG, "Hi-Link radar: %u baud", this->parent_->get_baud_rate());
+  ESP_LOGCONFIG(TAG, "Hi-Link radar: %u baud", static_cast<unsigned>(this->parent_->get_baud_rate()));
   for (auto *entity : sensors_) {
     LOG_SENSOR("  ", "Radar", entity);
   }

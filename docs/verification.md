@@ -17,7 +17,14 @@
 
 ## 1.2.0 软件验证范围
 
-28 组型号、32 个固件入口；LD2450 新旧接线各有两个波特率。验证清单、组件解析、ESP32-C3 编译、站点、下载包及发布以对应版本 Actions 为准。本次不接实机，下面的 COM20 记录只适用于当时的旧接线与历史镜像。
+28 组型号、32 个固件入口；LD2450 新旧接线各有两个波特率。[主分支验证](https://github.com/zomco/mmwave-demo/actions/runs/51978842934) 与 [v1.2.0 发布](https://github.com/zomco/mmwave-demo/actions/runs/51979739333) 已通过，发布提交为 463bf8b。
+
+- ESPHome 2026.12.2 / ESP-IDF 6.1.1：32 个配置实际编译，检查芯片、分区与完整镜像。Windows 本地另编译 LD2411S。
+- 19 个本地组件型号运行 [C++ 串口解析测试](../tests/protocol_test.cpp)。12 项 Python 测试、3 项 JS 测试及 7 项浏览器测试通过。
+- 从 [线上烧录页](https://mmdemo.owkor.com/) 检查 32 个 manifest，下载 32 个 factory、32 个 OTA 镜像并与 [Release](https://github.com/zomco/mmwave-demo/releases/tag/v1.2.0) 附件 SHA-256 逐一比对，一致。示例 ZIP 解压后全部配置独立校验通过。
+- Edge 复核线上 LD2450 旧接线 256000/9600、LD2420 OT2、LD6001、LD6003G 及切回默认 LD2450 时的接线与安装地址。
+
+本次不接实机，下面的 COM20 记录只适用于当时的旧接线与历史镜像。
 
 ## 实机验收清单
 
