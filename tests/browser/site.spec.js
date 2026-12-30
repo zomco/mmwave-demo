@@ -36,7 +36,7 @@ test("loads real release assets under a GitHub Pages project path", async ({ pag
       await expect(migration).toHaveAttribute("download", profile.id + "-builder.yaml");
       const yaml = await (await request.get(await migration.getAttribute("href"))).text();
       const ref = catalog.version.startsWith("dev-") ? "main" : "v" + catalog.version;
-      expect(yaml).toContain(`github://zomco/mmwave-demo/${profile.config}@${ref}\n`);
+      expect(yaml.split(/\r?\n/)).toContain(`  radar: github://zomco/mmwave-demo/${profile.config}@${ref}`);
       expect(yaml).toContain(profile.device_name + "-<MAC>");
       expect(yaml).toContain("name_add_mac_suffix: false");
       expect((await request.get(await page.locator("#download-yaml").getAttribute("href"))).ok()).toBeTruthy();

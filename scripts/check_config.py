@@ -14,9 +14,11 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def check(profile, version):
+def check(profile, version, examples=None):
     CORE.reset()
-    CORE.config_path = ROOT / profile["config"]
+    # Keep the repository path intact for comparison with the advertised URL.
+    CORE.config_path = (examples.resolve() / Path(profile["config"]).name
+                        if examples else ROOT / profile["config"])
     config = read_config({"firmware_version": version})
     require(config is not None, f'{profile["id"]}: ESPHome validation failed')
     check_hardware(profile, config)
@@ -63,14 +65,12 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--profile")
     parser.add_argument("--examples", type=Path, help="Validate extracted ZIP entries in this directory")
-    parser.add_argument("--version", default="1.3.0")
+    parser.add_argument("--version", default="1.3.1")
     args = parser.parse_args()
     selected = [p for p in profiles(catalog()) if args.profile is None or p["id"] == args.profile]
     require(selected, "Unknown profile")
     for profile in selected:
-        if args.examples:
-            profile["config"] = args.examples.resolve() / Path(profile["config"]).name
-        check(profile, args.version)
+        check(profile, args.version, args.examples)
 
 
 if __name__ == "__main__":

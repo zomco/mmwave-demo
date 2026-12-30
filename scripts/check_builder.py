@@ -91,7 +91,7 @@ def verify(profile, directory, version, compile_import):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", default="1.3.0")
+    parser.add_argument("--version", default="1.3.1")
     parser.add_argument("--profile")
     parser.add_argument("--compile", action="store_true")
     parser.add_argument("--published", action="store_true", help="Use the actual public GitHub tag")

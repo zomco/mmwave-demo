@@ -4,7 +4,7 @@ substitutions:
   radar_rx: GPIO5
   radar_parity: NONE
   radar_buffer: "1024"
-  firmware_version: "1.3.0"
+  firmware_version: "1.3.1"
 
 # Device Builder sets the "name" substitution when importing a package.
 packages:

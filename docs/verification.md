@@ -16,6 +16,14 @@
 
 浏览器自动测试中的 `requestPort` 取消场景是模拟测试。它不会自动授权 USB 设备，也不会写入任何物理设备。没有真实烧录、雷达和 Wi-Fi 测试记录时，`hardware_verified` 保持 `false`。
 
+## 1.3.1 Device Builder 接管
+
+2026-12-30，本地使用 ESPHome 2026.12.2 和公开标签 `v1.3.0` 运行 `python scripts/check_builder.py --published --version 1.3.0`。32 组配置全部通过：每组分别模拟设备 A 的 Builder 自动导入、设备 B 的原 IP 与 Wi-Fi 保留迁移，以及设备 B 后续追加 OTA 密码。验证原始型号、UART、独立名称与后缀、远程依赖版本、API 和 OTA 认证配置。接管后的构建不再声明待接管入口。LD2450 默认版另在 Windows 实际编译、核对镜像和内嵌导入 URL。
+
+[首轮 CI](https://github.com/zomco/mmwave-demo/actions/runs/52705664654) 完成了 32 组公共及私人配置编译，但 ZIP 校验误将本地解压路径与 GitHub 路径比较，未发布 v1.3.0。修复后使用开发版与 v1.3.1 两种版本号分别验证独立解压的 32 个入口，均通过。Windows Edge 的 7 项浏览器测试通过，模板链接检查兼容 LF 和 CRLF。
+
+硬件验收时还需在同一局域网确认 mDNS 发现、两块同型号板的独立卡片、首次无线安装后网络及 HA 实体恢复、启用加密后再次 OTA，以及旧接线 LD2450 的日志和雷达数据。自动化测试没有向用户设备写入固件。
+
 ## 1.2.0 软件验证范围
 
 28 组型号、32 个固件入口；LD2450 新旧接线各有两个波特率。[主分支验证](https://github.com/zomco/mmwave-demo/actions/runs/51978842934) 与 [v1.2.0 发布](https://github.com/zomco/mmwave-demo/actions/runs/51979739333) 已通过，发布提交为 463bf8b。
