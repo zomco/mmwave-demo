@@ -9,6 +9,7 @@ test("loads real release assets under a GitHub Pages project path", async ({ pag
   await expect(page.locator("#status")).toContainText("固件已就绪");
   await expect(page.getByRole("button", { name: "连接设备并安装" })).toBeVisible();
   const catalog = await (await request.get("./catalog.json")).json();
+  await page.locator("#builder summary").click();
   for (const model of catalog.models) {
     await page.locator("#model").selectOption(model.id);
     await expect(page.locator("#power-pin")).toHaveText(model.wiring.power_pin);
@@ -31,6 +32,13 @@ test("loads real release assets under a GitHub Pages project path", async ({ pag
       await expect(page.locator("#radar-rx-pin")).toHaveText(model.wiring.radar_rx_pin);
       await expect(page.locator("#radar-tx-pin")).toHaveText(profile.radar_tx_pin || model.wiring.radar_tx_pin);
       await expect(page.locator("#yaml-note")).toBeVisible();
+      const migration = page.locator("#download-builder");
+      await expect(migration).toHaveAttribute("download", profile.id + "-builder.yaml");
+      const yaml = await (await request.get(await migration.getAttribute("href"))).text();
+      const ref = catalog.version.startsWith("dev-") ? "main" : "v" + catalog.version;
+      expect(yaml).toContain(`github://zomco/mmwave-demo/${profile.config}@${ref}\n`);
+      expect(yaml).toContain(profile.device_name + "-<MAC>");
+      expect(yaml).toContain("name_add_mac_suffix: false");
       expect((await request.get(await page.locator("#download-yaml").getAttribute("href"))).ok()).toBeTruthy();
     }
   }
@@ -66,6 +74,7 @@ test("missing manifest never enables flashing", async ({ page }) => {
   await expect(page.locator("#status")).toContainText("HTTP 404");
   await expect(page.locator("esp-web-install-button")).toHaveCount(0);
   await expect(page.locator("#downloads")).toBeHidden();
+  await expect(page.locator("#builder")).toBeHidden();
 });
 
 test("catalog error is actionable", async ({ page }) => {

@@ -1,9 +1,7 @@
-# mmWave Lab 1.2.0
+# mmWave Lab 1.3.0
 
-**接线变更：默认使用 GPIO4 TX → 雷达 RX、GPIO5 RX ← 雷达 TX。** 更新已有设备前先核对硬件。只有 LD2450 仍可选择旧接线 GPIO21/20，256000 与 9600 均有独立固件。其他型号需先改线。
+全部 32 个固件入口支持 ESPHome Device Builder 自动发现和接管。配网后选择对应设备，即可在本地管理 YAML、设置独立密钥和无线升级。每个入口引用本版本的配置，自研组件也从同一标签获取。
 
-[在线烧录](https://mmdemo.owkor.com/) · [型号和接线说明](https://github.com/zomco/mmwave-demo/blob/v1.2.0/README.md)
+旧设备无需擦除：在[烧录页](https://mmdemo.owkor.com/)选择原型号、接线和波特率，下载迁移 YAML，填入完整主机名和 IP。详见[接管与迁移指南](https://github.com/zomco/mmwave-demo/blob/v1.3.0/docs/builder.md)。
 
-新增 LD2451/2452/2453/2454、LD2410DB、LD2411S、LD2417、LD6001/A/B/C、LD6002/B/H/K、LD6003/B/C/D/F/G，共 21 个型号。注意 LD6001 需要 UART 电平转换，多款 60 GHz 模组需要独立供电及启动引脚配置。
-
-ESPHome 2026.12.2；32 个固件配置。完整镜像使用 factory.bin，OTA 更新使用 ota.bin；自行编译请解压 yaml-examples.zip 并保留 common 与 components 目录。此次为软件验证，尚未实机验收。
+默认 GPIO4 TX、GPIO5 RX，仅存量 LD2450 另有 GPIO21/20 版本。ESPHome 2026.12.2。公共固件不含私人凭据，API 与 OTA 默认无认证，仅用于可信局域网。完整镜像使用 factory.bin；ota.bin 仅用于 OTA。软件验证不代表实机验收。

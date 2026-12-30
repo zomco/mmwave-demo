@@ -1,15 +1,13 @@
 # Model guide: ../docs/models/ld6001c.md
 substitutions:
+  profile_id: ld6001c
   device_name: mmwave-ld6001c
   friendly_name: LD6001C Radar
   project_name: zomco.mmwave_ld6001c
   radar_baud_rate: "115200"
 packages:
   base: !include common/esp32c3.yaml
-
-external_components:
-  - source: components
-    components: [hlk_radar]
+  hlk: !include common/hlk.yaml
 
 hlk_radar:
   id: radar

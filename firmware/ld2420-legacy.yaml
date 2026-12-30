@@ -1,5 +1,6 @@
 # Firmware <= 1.5.2: connect radar OT2 to GPIO5, not OT1.
 substitutions:
+  profile_id: ld2420-legacy
   device_name: mmwave-ld2420-legacy
   radar_baud_rate: "256000"
 packages:

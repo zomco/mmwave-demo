@@ -1,0 +1,9 @@
+# Use the versioned source for adopted devices, even if the user's config
+# directory already has an unrelated components/ folder.
+packages:
+  local_hlk: !include
+    file: hlk-local.yaml
+    condition: ${name is not defined}
+  remote_hlk: !include
+    file: hlk-remote.yaml
+    condition: ${name is defined}

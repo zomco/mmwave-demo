@@ -1,15 +1,13 @@
 # Model guide: ../docs/models/ld2452.md
 substitutions:
+  profile_id: ld2452
   device_name: mmwave-ld2452
   friendly_name: LD2452 Radar
   project_name: zomco.mmwave_ld2452
   radar_baud_rate: "9600"
 packages:
   base: !include common/esp32c3.yaml
-
-external_components:
-  - source: components
-    components: [hlk_radar]
+  hlk: !include common/hlk.yaml
 
 hlk_radar:
   id: radar

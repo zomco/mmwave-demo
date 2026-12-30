@@ -21,6 +21,7 @@ async function showProfile() {
   const request = ++selection;
   $("installer").replaceChildren();
   $("downloads").hidden = true;
+  $("builder").hidden = true;
   $("checksum-details").hidden = true;
   $("yaml-note").hidden = true;
   const model = data.models.find((m) => m.id === $("model").value);
@@ -52,6 +53,10 @@ async function showProfile() {
     if (request !== selection) return;
     $("download-bin").href = localURL(profile.factory, document.baseURI);
     $("download-yaml").href = localURL(profile.yaml, document.baseURI);
+    $("download-builder").href = localURL(profile.builder_yaml, document.baseURI);
+    $("download-builder").download = `${profile.id}-builder.yaml`;
+    $("builder-guide").href = `https://github.com/zomco/mmwave-demo/blob/${data.commit}/docs/builder.md`;
+    $("builder").hidden = false;
     $("downloads").hidden = false;
     $("checksum-details").hidden = false;
     $("yaml-note").hidden = false;

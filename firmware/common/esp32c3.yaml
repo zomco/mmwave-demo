@@ -4,7 +4,13 @@ substitutions:
   radar_rx: GPIO5
   radar_parity: NONE
   radar_buffer: "1024"
-  firmware_version: "1.2.0"
+  firmware_version: "1.3.0"
+
+# Device Builder sets the "name" substitution when importing a package.
+packages:
+  discovery: !include
+    file: discovery.yaml
+    condition: ${name is not defined}
 
 esphome:
   name: ${device_name}
@@ -39,6 +45,7 @@ api:
 # Public examples are for a trusted LAN. Add private API/OTA credentials locally.
 ota:
   - platform: esphome
+    id: mmwave_ota
 
 uart:
   id: radar_uart

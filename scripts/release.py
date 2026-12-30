@@ -94,6 +94,35 @@ def profiles(data):
     ]
 
 
+def package_url(profile, version):
+    ref = "main" if version.startswith("dev-") else f"v{version}"
+    return f'github://zomco/mmwave-demo/{profile["config"]}@{ref}'
+
+
+def builder_yaml(profile, version):
+    return f"""# Replace both placeholders before validating. Keep the existing hostname, including its MAC suffix.
+substitutions:
+  name: "{profile['device_name']}-<MAC>"
+packages:
+  radar: {package_url(profile, version)}
+esphome:
+  name: ${{name}}
+  friendly_name: "${{friendly_name}} ${{name[-6:]}}"
+  name_add_mac_suffix: false
+wifi:
+  use_address: "REPLACE_WITH_DEVICE_IP"
+
+# Optional after migration: use a unique local API key in secrets.yaml.
+# api:
+#   encryption:
+#     key: !secret radar_api_key
+# After installing with API encryption, require encrypted OTA:
+# ota:
+#   - id: !extend mmwave_ota
+#     encryption: {{}}
+"""
+
+
 def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
@@ -146,6 +175,8 @@ def collect(profile_id, version, commit, output, root=ROOT):
     else:
         partition = build / "partitions.bin"
     verify_pair(build / "firmware.factory.bin", app, partition)
+    if package_url(profile, version).encode() not in app.read_bytes():
+        raise ValueError("Firmware does not advertise the expected Builder package")
     destination = Path(output) / profile_id
     destination.mkdir(parents=True, exist_ok=True)
     files = {}
@@ -205,6 +236,7 @@ def assemble(artifacts, output, root=ROOT):
             firmware_directory = f'firmware/{version}/{profile["id"]}'
             destination = output / firmware_directory
             shutil.copytree(source, destination)
+            (destination / "builder.yaml").write_text(builder_yaml(profile, version), encoding="utf-8")
             meta = read_json(destination / "build.json")
             write_json(destination / "manifest.json", {
                 "name": profile["project_name"],
@@ -223,6 +255,7 @@ def assemble(artifacts, output, root=ROOT):
                 "factory": f'{firmware_directory}/firmware.factory.bin',
                 "ota": f'{firmware_directory}/firmware.ota.bin',
                 "yaml": f'yaml/{Path(profile["config"]).name}',
+                "builder_yaml": f'{firmware_directory}/builder.yaml',
                 "sha256": meta["files"]["firmware.factory.bin"]["sha256"],
                 "size": meta["files"]["firmware.factory.bin"]["size"],
             })

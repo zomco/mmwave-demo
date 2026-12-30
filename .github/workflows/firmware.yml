@@ -82,6 +82,16 @@ jobs:
           PROFILE: ${{ matrix.id }}
           VERSION: ${{ needs.validate.outputs.version }}
         run: python scripts/release.py collect --profile "$PROFILE" --version "$VERSION" --commit "$GITHUB_SHA"
+      - name: Import and compile a separate private Device Builder configuration
+        env:
+          PROFILE: ${{ matrix.id }}
+          VERSION: ${{ needs.validate.outputs.version }}
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            python scripts/check_builder.py --profile "$PROFILE" --version "$VERSION" --published --compile
+          else
+            python scripts/check_builder.py --profile "$PROFILE" --compile
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: firmware-${{ matrix.id }}

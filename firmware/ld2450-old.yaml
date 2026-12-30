@@ -3,6 +3,7 @@ packages:
   legacy_base: !include ld2450.yaml
 
 substitutions:
+  profile_id: ld2450-old
   device_name: ld2450-old-c3
   project_name: zomco.ld2450_old
   radar_tx: GPIO21

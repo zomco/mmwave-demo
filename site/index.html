@@ -66,6 +66,13 @@
             <a href="./SHA256SUMS" download>SHA-256 ↓</a>
           </div>
           <p id="yaml-note" class="hint" hidden>示例依赖共享配置或组件源码。建议下载 <a href="./yaml-examples.zip" download>完整 YAML 示例 ZIP ↓</a>，解压后保留目录结构。</p>
+          <details id="builder" hidden>
+            <summary>用 ESPHome Device Builder 编辑 YAML</summary>
+            <p>新固件配网后，在同一局域网的 Builder 中选择发现的设备并接管，核对名称和 Wi-Fi 后再无线安装。</p>
+            <p>已刷旧版？核对上方接线和波特率，下载匹配的模板，填入原主机名和 IP。无需 USB 重刷。</p>
+            <a id="download-builder" download>下载迁移 YAML ↓</a> ·
+            <a id="builder-guide" target="_blank" rel="noopener">接管与加密指南 ↗</a>
+          </details>
           <details id="checksum-details" hidden><summary>固件来源与校验</summary><p id="provenance" class="mono"></p><p id="checksum" class="mono"></p></details>
         </div>
       </section>
@@ -106,7 +113,7 @@
         <details><summary>浏览器支持与串口权限</summary><p>推荐桌面 Chrome 或 Edge。页面必须通过 HTTPS 或 localhost 打开，且浏览器提供 Web Serial。拒绝权限或取消端口选择后，可以再次点击连接。若找不到串口，检查数据线、USB 端口及设备驱动。</p></details>
         <details><summary>有 USB 日志，但没有雷达数据？</summary><p>检查对应型号的供电、共地、TX/RX 接线、波特率及雷达固件要求。这里烧录的是 ESP32 主控固件，不会升级雷达模块内部固件。不同版本可能需要不同的输出引脚，请参照型号使用说明。</p></details>
         <details><summary>所选型号有哪些能力和限制？</summary><p id="capability-note">选择型号后显示。</p></details>
-        <details><summary>如何使用 Home Assistant 与 OTA？</summary><p>配网后添加 ESPHome 集成。通用示例未内置私人凭据，API 与 OTA 默认无认证，仅适用于可信局域网；长期使用前建议下载 YAML，加入独立的 API 加密密钥和 OTA 密码后自行编译。</p></details>
+        <details><summary>如何使用 Home Assistant 与 OTA？</summary><p>配网后添加 ESPHome 集成即可查看实体。要改 YAML，请在 ESPHome Device Builder 接管设备。公共固件的 API 与 OTA 默认无认证，仅适用于可信局域网；接管后可为每台设备配置独立密钥。</p></details>
       </section>
     </main>
     <footer><span>mmWave Lab <span class="muted">/ 开源空间感知实验</span></span><span>Powered by ESPHome & ESP Web Tools · <a href="./assets/THIRD_PARTY_LICENSES.txt">开源许可</a></span></footer>

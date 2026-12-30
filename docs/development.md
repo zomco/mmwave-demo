@@ -24,7 +24,9 @@ python -m unittest discover -s tests -v
 npm run test:unit
 
 python scripts/check_config.py
-python scripts/build_all.py --version 1.2.0
+python scripts/check_builder.py
+python scripts/check_builder.py --profile ld6001 --compile
+python scripts/build_all.py --version 1.3.0
 ```
 
 完整镜像通过 ESPHome 实际编译生成，不将占位 `.bin` 提交到仓库。使用**与编译时 `firmware_version` 相同**的版本号收集产物：
@@ -32,7 +34,7 @@ python scripts/build_all.py --version 1.2.0
 ```sh
 # build_all.py 已编译清单中的全部配置并收集到 artifacts/。
 # 单独收集某一配置时：
-python scripts/release.py collect --profile ld2450 --version 1.2.0 --commit <完整Git提交ID>
+python scripts/release.py collect --profile ld2450 --version 1.3.0 --commit <完整Git提交ID>
 npm run bundle
 python scripts/release.py site
 npx playwright install chromium
@@ -50,6 +52,14 @@ node scripts/serve.mjs
 
 所有 YAML 下载依赖通过 `yaml-examples.zip` 保留目录结构。外部组件放在 `firmware/components/`，与入口和 common 一起打包，排除 Python 缓存和凭据。CI 解压后用 `python scripts/check_config.py --examples <目录>` 校验每个入口。测试包含断开的文档路径、嵌套 include、排除凭据、型号切换、电源/引脚变化、完整镜像哈希与桌面/手机布局。
 
+## Device Builder 接管
+
+遵循 [ESPHome Sharing](https://esphome.io/guides/creators/) 的远程包模式。每个入口的 `profile_id` 必须与清单 ID 和文件名一致，包括嵌套 include 的变体。公共固件通过 mDNS 广播自身版本的 GitHub YAML，开发版指向 main。发布前同步修改公共模板的版本和两个检查脚本的默认版本。fork 需替换仓库地址。收集产物时会检查应用二进制中的完整地址。
+
+Builder 的 `import_config` 会写入 `substitutions.name`，并关闭自动 MAC 后缀。用这一约定区分公共配置和已接管配置：后者不再广播接管地址，`common/hlk.yaml` 为其选用与 YAML 同标签的 Git 组件。公共固件和 ZIP 直接使用本地源码。保留 `mmwave_ota` ID 供个人配置通过 `!extend` 扩展。用户步骤见[接管指南](builder.md)。
+
+`scripts/check_builder.py` 在临时目录创建 SHA-256 Git 仓库，使用进程内 Git URL 映射验证未发布源码，调用 ESPHome 的实际接管函数，另外校验网页迁移模板。标签任务使用 `--published --version 1.3.0` 从 GitHub 拉取真实标签，避免错发。每个矩阵任务都用 `--compile` 编译导入后的设备配置，测试凭据随机生成，私人构建不进入发布目录。
+
 ## 自动编译、发布与部署
 
 工作流：[`.github/workflows/firmware.yml`](../.github/workflows/firmware.yml)。
@@ -64,8 +74,8 @@ node scripts/serve.mjs
 发布稳定版时，确认变更已经提交到仓库后：
 
 ```sh
-git tag v1.2.0
-git push origin v1.2.0
+git tag v1.3.0
+git push origin v1.3.0
 ```
 
 标签版本不覆盖同名 Release；发布修复时使用新标签。Pages 只展示最近一次成功发布的版本，main 的新提交不会把页面切换到开发版；旧版本固件保留在 Releases。任意编译、验证或浏览器测试失败都不会更新 Pages。

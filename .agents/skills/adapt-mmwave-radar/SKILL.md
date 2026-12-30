@@ -31,7 +31,7 @@ description: 为 mmwave-demo 仓库适配新的毫米波雷达型号，优先复
 - 使用厂商公布的协议：帧头、长度、校验、端序、单位、命令响应、超时和固件差异必须有来源。
 - Python `CONFIG_SCHEMA`、`to_code`、依赖、UARTDevice 注册，以及 C++ 的 Component/PollingComponent + UARTDevice 生命周期符合官方规范。
 - 非阻塞、缓冲区有界，处理拆包、粘包、垃圾字节、错误校验、边界值与断线；禁止在 loop 中长时间等待。
-- 本地 `external_components` 指向 `components`，根据功能拆 sensor / binary_sensor / number 等平台。
+- 使用 `hlk_radar` 的入口在 packages 下添加 `hlk: !include common/hlk.yaml`。新增其他组件也要分别处理本地 ZIP 的 `components` 与 Builder 同标签 Git 源，不能让用户已有的本地目录覆盖远程源码。按功能拆 sensor / binary_sensor / number 等平台。
 - 使用厂商样例帧写解析测试并真实编译。缺失手册时不要编造协议，列出具体缺口并保留为计划；只有有证据的不兼容才归为无法适配。
 
 ## 接入与验证
@@ -44,6 +44,7 @@ description: 为 mmwave-demo 仓库适配新的毫米波雷达型号，优先复
 6. 新外部组件需随 YAML 下载/Release 包一起提供，并测试下载包独立解压后能找到组件；把源码放在 firmware/components/ 以便随包发布；运行 scripts/check_config.py --examples <解压路径>，并更新 tests/protocol_test.cpp。
 7. 型号接线、功能、限制与文档来源放在 `docs/models/<型号>.md`，开发流程放在 `docs/development.md`，验证证据放在 `docs/verification.md`。README 仅保留项目介绍、通用使用说明和三张状态表；“已适配”表必须链接型号独立文档。运行 `python scripts/readme_tables.py` 和 `--check`。页面的接线、波特率和能力提示必须随型号/profile 切换，并验证低电压模块及特殊 TX 引脚没有沿用其他型号的参数。
 8. 示例 ZIP 必须保留 `common/` 及间接 include。从已组装站点下载 ZIP、独立解压并校验全部入口 YAML；禁止让单文件下载造成共享文件丢失而无提示。
+9. 每个入口（包括旧接线和特殊波特率）设置与清单 ID、文件名一致的 `substitutions.profile_id`。保留 `name` 给 Builder，不能在公共入口定义。沿用公共发现配置和 OTA ID。执行 `python scripts/check_builder.py --profile <id> --compile`，验证独立名称、私人认证、迁移模板、远程源码和接管后的实际编译。发布前更新公共模板与校验脚本版本，标签 CI 使用 `--published` 验证真实 GitHub 包。检查烧录页的迁移模板与配置匹配，按需更新 docs/builder.md。局域网发现、HA 重连与 OTA 写入必须单独实测。
 
 ## 发布和实机记录
 

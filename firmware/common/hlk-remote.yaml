@@ -1,0 +1,7 @@
+external_components:
+  - source:
+      type: git
+      url: https://github.com/zomco/mmwave-demo.git
+      ref: v${firmware_version}
+      path: firmware/components
+    components: [hlk_radar]
